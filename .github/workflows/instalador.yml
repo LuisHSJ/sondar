@@ -1,0 +1,38 @@
+# Testa o instalador de uma versão, mesmo em rascunho, em um Windows que nunca teve o Sondar.
+name: Instalador
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "A versão, como v0.21.3"
+        required: true
+
+permissions: {}
+
+jobs:
+  instalar:
+    strategy:
+      fail-fast: false
+      matrix:
+        windows: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.windows }}
+    permissions:
+      # Ler um rascunho exige escrita. O app testado não recebe esta chave.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh release download $env:VERSAO --dir baixado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+      - run: ./scripts/testar-instalador.ps1 -Instalador (Get-Item baixado/*-instalador.exe) -Saida saida
+        shell: pwsh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.windows }}
+          path: saida
+          retention-days: 7
