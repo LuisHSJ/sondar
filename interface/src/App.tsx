@@ -4,7 +4,7 @@ import { COM_MENU_RECOLHIDO, ComPainel, Formulario, useJanela, useUltimaJanela, 
 import { IrPara } from "./telas/IrPara";
 import { ComRascunhos, useTodosOsRascunhos } from "./rascunhos";
 import { Avisar, mensagemDe, temNaoSalvo, useDados, useTentar, type Aviso } from "./dados";
-import { IconeAchar, IconeAjustes, IconeApagar, IconeAviso, IconeCampanhas, IconeEmpresas, IconeFunil, IconeHoje, IconeMenu, IconeNegocio, IconeResultados, Simbolo } from "./Icones";
+import { IconeAchar, IconeAjustes, IconeApagar, IconeAviso, IconeBaixar, IconeCampanhas, IconeEmpresas, IconeFunil, IconeHoje, IconeMenu, IconeNegocio, IconeResultados, Simbolo } from "./Icones";
 import { plural } from "./formato";
 import { pedir, type DoApp, type Estado, type Preferencias, type TamanhoTexto } from "./ponte";
 import { Achar } from "./telas/Achar";
@@ -56,6 +56,7 @@ export function App() {
       // Outro atalho com a janela aberta traz o texto novo.
       if (d.evento === "captura") setCaptura((antes) => ({ texto: d.texto, vez: (antes?.vez ?? 0) + 1 }));
       if (d.evento === "aviso") avisar({ texto: d.texto, erro: true });
+      if (d.evento === "versao") setEstado((antes) => antes && { ...antes, versaoNova: d.nova });
     };
     window.addEventListener("crm:app", ouvir);
     return () => window.removeEventListener("crm:app", ouvir);
@@ -184,17 +185,17 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
   const avisar = useContext(Avisar);
   const mudouPorFora = () => window.dispatchEvent(new Event("crm:mudou"));
 
-  const [saindo, setSaindo] = useState<{ tela: Tela; empresa: number | null; pagina?: Pagina } | null>(null);
+  const [saindo, setSaindo] = useState<{ tela: Tela; empresa: number | null; pagina?: Pagina; grupo?: string } | null>(null);
   const anotando = useRef(false);
-  const mudarPara = useCallback((destino: { tela: Tela; empresa: number | null; pagina?: Pagina }) => {
+  const mudarPara = useCallback((destino: { tela: Tela; empresa: number | null; pagina?: Pagina; grupo?: string }) => {
     setTela(destino.tela);
-    if (destino.tela === "configuracoes") setLugar({ pagina: destino.pagina ?? "geral" });
+    if (destino.tela === "configuracoes") setLugar({ pagina: destino.pagina ?? "geral", grupo: destino.grupo });
     setEmpresa(destino.empresa);
   }, []);
-  const ir = useCallback((nova: Tela, pagina?: Pagina) => {
+  const ir = useCallback((nova: Tela, pagina?: Pagina, grupo?: string) => {
     // Fechar a ficha não perde o que está por baixo: a tela continua montada.
-    if (anotando.current || (nova !== tela && temNaoSalvo())) return setSaindo({ tela: nova, empresa: null, pagina });
-    mudarPara({ tela: nova, empresa: null, pagina });
+    if (anotando.current || (nova !== tela && temNaoSalvo())) return setSaindo({ tela: nova, empresa: null, pagina, grupo });
+    mudarPara({ tela: nova, empresa: null, pagina, grupo });
   }, [mudarPara, tela]);
   const verMensagens = useCallback(() => {
     setNasMensagens(true);
@@ -301,6 +302,13 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
               );
             })}
           </div>
+        )}
+        {estado.versaoNova && estado.preferencias.avisarVersao && (
+          <button type="button" className="lateral-item versao-nova" aria-label={`Versão nova: ${estado.versaoNova}`} title={recolhida ? `Versão nova: ${estado.versaoNova}` : undefined}
+            onClick={() => ir("configuracoes", "geral", "versao")}>
+            <IconeBaixar />
+            <span className="lateral-nome">Versão nova</span>
+          </button>
         )}
         {/* Fica no lugar nos dois menus. */}
         <BotaoAssistente aberto={assistente} recolhida={recolhida} alternar={() => alternarAssistente()} />

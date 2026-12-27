@@ -16,6 +16,7 @@ página diz o que sai dele, o que fica guardado e como apagar.
 | Site da empresa | uma visita à página inicial | ao conferir a empresa |
 | WhatsApp | as mensagens e os arquivos que você manda, e os telefones para quem vai escrever | ao enviar. Com o número conectado, o app também fica ligado ao WhatsApp para receber as respostas |
 | A empresa da IA que você escolher (de fábrica, a Anthropic) | dados da empresa, Meu negócio, com os exemplos de resposta que você guardou, e, se você permitir, as conversas | só com a IA ligada; o app lista tudo antes |
+| GitHub | o seu endereço de internet e a versão do app. Nenhum dado seu ou das empresas | uma vez por dia, para saber se saiu versão nova. Dá para desligar em Configurações |
 | Hugging Face | nada seu: é o download do modelo de voz | quando você pede |
 
 Se você deixar **outros programas de IA** consultarem o Sondar, o que cada um lê vai para a empresa de IA que ele usa. Isso vem

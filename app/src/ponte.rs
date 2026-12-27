@@ -7,6 +7,7 @@ mod audios;
 mod ceps;
 mod lembretes;
 mod sozinho;
+mod versao;
 
 use std::collections::HashSet;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -56,6 +57,9 @@ pub struct Mensagem {
 pub enum Pedido {
     #[serde(rename = "app.estado")]
     Estado {},
+    /// A página para baixar a versão nova.
+    #[serde(rename = "versao.abrir")]
+    AbrirVersao {},
     #[serde(rename = "preferencias.salvar")]
     SalvarPreferencias(Mudancas),
     #[serde(rename = "pasta.abrir")]
@@ -380,6 +384,7 @@ pub struct Mudancas {
     tamanho_texto: Option<TamanhoTexto>,
     barra_recolhida: Option<bool>,
     aviso_tarefa: Option<AvisoTarefa>,
+    avisar_versao: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -466,6 +471,7 @@ pub struct Ponte {
     voz: Arc<dyn Voz>,
     audios: audios::Audios,
     lembretes: lembretes::Lembretes,
+    versao: versao::Versao,
     /// O que o aparelho ainda tem a dizer para a janela.
     saidas: Vec<Saida>,
 }
@@ -546,7 +552,7 @@ impl Ponte {
         ceps::limpar(&reais.raiz);
         let consulta = Consulta::nova(Segredo::em(reais.segredos.join("consulta")));
         let mut ponte = Self { consulta, banco, caminhos, reais, teste, sistema, rede, buscador, ceps: ceps::Ceps::default(), motor, enviar, escrevendo: HashSet::new(), respondendo: HashSet::new(), sozinho: sozinho::Sozinho::default(), assistente: Assistente::default(), dados: 0, whatsapp: Whatsapp::default(),
-            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), saidas: vec![] };
+            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), versao: versao::Versao::default(), saidas: vec![] };
         ponte.rever_sites()?;
         ponte.limpar_arquivos()?;
         ponte.comecar_aparelho()?;
@@ -644,6 +650,9 @@ impl Ponte {
         }
         if let Novidade::Escolhida { pedido, o_que, resultado } = novidade {
             return Some(self.escolhida(pedido, o_que, resultado).0);
+        }
+        if let Novidade::Versao { resultado } = novidade {
+            return self.chegou_versao(resultado, chrono::Utc::now().timestamp());
         }
         // O laço chama `tocar` logo depois.
         if matches!(novidade, Novidade::Aparelho) {
@@ -1028,6 +1037,10 @@ impl Ponte {
                 p.janela_whatsapp = mudancas.janela_whatsapp.unwrap_or(p.janela_whatsapp);
                 p.tamanho_texto = mudancas.tamanho_texto.unwrap_or(p.tamanho_texto);
                 p.aviso_tarefa = mudancas.aviso_tarefa.unwrap_or(p.aviso_tarefa);
+                if mudancas.avisar_versao == Some(true) {
+                    self.versao.conferir_ja();
+                }
+                p.avisar_versao = mudancas.avisar_versao.unwrap_or(p.avisar_versao);
                 p.barra_recolhida = mudancas.barra_recolhida.unwrap_or(p.barra_recolhida);
                 // A conversa aberta é com o outro motor.
                 if !p.assistente_com_ia || mudou_via {
@@ -1243,6 +1256,7 @@ impl Ponte {
                 self.parar_ceps();
                 Value::Null
             }
+            P::AbrirVersao {} => nada(self.sistema.abrir_endereco(versao::PAGINA))?,
             P::AbrirCreditoDoMapa {} => nada(self.sistema.abrir_endereco("https://www.openstreetmap.org/copyright"))?,
             P::AdicionarAchados { ids, por_no_funil, campanha } => {
                 json(self.banco.escrever(|c| achados::adicionar(c, &ids, por_no_funil, campanha, hoje))?)?
@@ -1422,6 +1436,7 @@ impl Ponte {
             aviso_copia: copias::aviso(&self.banco)?,
             preferencias: Preferencias::ler(&self.banco)?,
             teste: self.teste.clone(),
+            versao_nova: self.versao_nova()?,
         })
     }
 }
@@ -1494,6 +1509,7 @@ struct Estado {
     aviso_copia: Option<String>,
     preferencias: Preferencias,
     teste: Option<String>,
+    versao_nova: Option<String>,
 }
 
 #[cfg(test)]

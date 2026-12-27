@@ -162,7 +162,7 @@ Se o Controle Inteligente de Aplicativos do Windows bloquear o app, não desligu
 - O WhatsApp pode mudar e o envio pelo app parar até sair uma correção. Enviar você mesmo continua funcionando.
 - A IA erra. Leia antes de enviar, ou confira depois o que ela respondeu sozinha.
 - OpenAI, Gemini, DeepSeek e o plano do ChatGPT ainda não foram testados com contas de verdade. O plano do Claude foi.
-- O app não avisa quando sai versão nova. Para atualizar, instale por cima: os dados continuam.
+- O app avisa quando sai versão nova, mas não se atualiza sozinho. Baixe e instale por cima: os dados continuam.
 
 ## Compilar
 

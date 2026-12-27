@@ -87,7 +87,9 @@ svg { flex: none; display: block; }
 }
 .lateral-item:hover { background: var(--borda); color: var(--texto); }
 .lateral-item[aria-current] { background: var(--campo); color: var(--texto); font-weight: 500; box-shadow: 0 0 0 1px var(--borda-2); }
-.lateral-item.fim { margin-top: auto; }
+.lateral-item.fim, .lateral-item.versao-nova { margin-top: auto; }
+.versao-nova { color: var(--texto); font-weight: 500; }
+.versao-nova + .lateral-item.fim { margin-top: 0; }
 .lateral-parte { display: flex; flex-direction: column; gap: 1px; padding-bottom: 8px; }
 /* Os dois menus trocam de lugar: o de Configurações chega pela direita. */
 .lateral-parte.entrando { animation: menu-entra .2s cubic-bezier(.2, 0, 0, 1); }

@@ -70,6 +70,7 @@ export const IconeArea = () => <Icone t={14}><path d="M2.5 5V2.5H5M8 2.5h1M12 2.
 export const IconePontos = () => <Icone><path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.2" /></Icone>;
 export const IconeAviso = ({ t }: Tamanho) => <Icone t={t}><path d="M8 2.2 14.3 13.3H1.7zM8 6.5v3.2M8 11.5v.01" /></Icone>;
 export const IconeCerto = ({ t }: Tamanho) => <Icone t={t}><path d="m3 8.5 3.2 3.2L13 4.8" /></Icone>;
+export const IconeBaixar = () => <Icone><path d="M8 2.5v7.500M4.800 7 8 10.200 11.200 7M3 13.500h10" /></Icone>;
 export const IconeFora = () => <Icone t={14}><path d="M9 2.5h4.5V7M13.5 2.5l-6 6M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" /></Icone>;
 export const IconeFone = () => <Icone t={14}><path d="M3 2.5h2.600l1.2 3-1.600 1.2a8.5 8.5 0 0 0 4.100 4.100l1.2-1.600 3 1.2V13a1 1 0 0 1-1 1A11.5 11.5 0 0 1 2 3.5a1 1 0 0 1 1-1z" /></Icone>;
 /** O menu lateral: aberto ou só com ícones. */

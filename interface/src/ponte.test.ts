@@ -4,7 +4,7 @@ import { pedir, type Metodos } from "./ponte";
 
 // O TypeScript exige todos os métodos aqui; o teste confere que são os mesmos do contrato.
 const METODOS: Record<keyof Metodos, true> = {
-  "app.estado": true,
+  "app.estado": true, "versao.abrir": true,
   "teste.entrar": true,
   "teste.sair": true,
   "preferencias.salvar": true,

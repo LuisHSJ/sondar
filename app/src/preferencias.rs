@@ -115,6 +115,8 @@ pub struct Preferencias {
     /// O menu lateral mostra só os ícones.
     pub barra_recolhida: bool,
     pub aviso_tarefa: AvisoTarefa,
+    /// Pergunta ao GitHub, uma vez por dia, se saiu versão nova.
+    pub avisar_versao: bool,
 }
 
 impl Default for Preferencias {
@@ -142,6 +144,7 @@ impl Default for Preferencias {
             tamanho_texto: TamanhoTexto::default(),
             barra_recolhida: false,
             aviso_tarefa: AvisoTarefa::default(),
+            avisar_versao: true,
         }
     }
 }

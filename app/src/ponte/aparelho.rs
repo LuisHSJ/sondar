@@ -344,6 +344,9 @@ impl Ponte {
         if let Err(erro) = self.avisar_tarefas(agora) {
             tracing::error!(erro = %format!("{erro:#}"), "as tarefas com hora não foram conferidas");
         }
+        if let Err(erro) = self.conferir_versao(chrono::Utc::now().timestamp()) {
+            tracing::error!(erro = %format!("{erro:#}"), "a versão nova não foi conferida");
+        }
         std::mem::take(&mut self.saidas)
     }
 

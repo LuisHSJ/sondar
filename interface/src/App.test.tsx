@@ -1850,3 +1850,17 @@ test("em Hoje, a pessoa vê o que a IA faz, assume e devolve a conversa", async 
   clicar("Desligar");
   await waitFor(() => expect(enviados("aparelho.ligarModo")).toEqual([{ ligar: false }]));
 });
+
+test("a versão nova aparece no menu, leva ao lugar de baixar e some quando a pessoa desliga", async () => {
+  await ir("Empresas");
+  expect(screen.queryByRole("button", { name: /Versão nova/ })).toBeNull();
+  act(() => window.__receberDoApp!({ evento: "versao", nova: "9.1.0" }));
+  clicar("Versão nova: 9.1.0");
+  expect(await screen.findByText("A 9.1.0 já saiu")).toBeTruthy();
+  clicar("Abrir a página para baixar");
+  await waitFor(() => expect(enviados("versao.abrir")).toEqual([{}]));
+  fireEvent.click(screen.getByRole("switch", { name: "Avisar quando sair versão nova" }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: /Versão nova/ })).toBeNull());
+  expect(screen.queryByText("A 9.1.0 já saiu")).toBeNull();
+  expect(enviados("preferencias.salvar")).toEqual([{ avisarVersao: false }]);
+});

@@ -43,7 +43,7 @@ const GRUPOS: readonly { pagina: Pagina; id: string; nome: string; palavras: str
   { pagina: "geral", id: "aparencia", nome: "Aparência", palavras: "tema claro escuro cores tamanho do texto letra fonte zoom" },
   { pagina: "geral", id: "teste", nome: "Teste", palavras: "modo de teste testar treinar simular número" },
   { pagina: "geral", id: "atalhos", nome: "Atalhos de teclado", palavras: "teclas ctrl" },
-  { pagina: "geral", id: "versao", nome: "Versão", palavras: "sobre atualização" },
+  { pagina: "geral", id: "versao", nome: "Versão", palavras: "sobre atualização atualizar nova baixar github avisar" },
   { pagina: "conversas", id: "limite", nome: "Mensagens de campanha", palavras: "limite por dia diário envio bloqueio" },
   { pagina: "conversas", id: "envio", nome: "WhatsApp automático", palavras: "conectar qr code enviar sozinho aparelho dias horário intervalo aprovar ritmo modo automático ia responder sozinha atendimento 100%" },
   { pagina: "conversas", id: "registro", nome: "Registrar conversas", palavras: "atalho janela do whatsapp copiar texto resposta" },
@@ -236,6 +236,15 @@ export function Configuracoes({ lugar, estado, mudar, salvar, recarregar, trocou
             </Grupo>
             <Grupo id="versao" titulo="Versão">
               <Linha rotulo={`${estado.nome} ${estado.versao}`} ajuda="A versão instalada neste computador." />
+              {estado.versaoNova && preferencias.avisarVersao && (
+                <Linha rotulo={`A ${estado.versaoNova} já saiu`} ajuda="Baixe o instalador e abra: ele instala por cima desta, e os seus dados continuam.">
+                  <button type="button" className="botao principal" onClick={() => void tentar(() => pedir("versao.abrir", {}))}>Abrir a página para baixar</button>
+                </Linha>
+              )}
+              <Linha rotulo={<label htmlFor="avisar-versao">Avisar quando sair versão nova</label>}
+                ajuda="O app pergunta ao GitHub uma vez por dia. Ele recebe o seu endereço de internet e a versão instalada, e nada do que está no app.">
+                <input id="avisar-versao" type="checkbox" role="switch" className="chave" checked={preferencias.avisarVersao} onChange={(e) => void salvar({ avisarVersao: e.target.checked })} />
+              </Linha>
             </Grupo>
           </>
         )}

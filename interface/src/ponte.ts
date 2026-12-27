@@ -48,6 +48,8 @@ export interface Preferencias {
   /** O menu lateral mostra só os ícones. */
   barraRecolhida: boolean;
   avisoTarefa: AvisoTarefa;
+  /** Pergunta ao GitHub, uma vez por dia, se saiu versão nova. */
+  avisarVersao: boolean;
 }
 
 /** `modeloEscrito`: o modelo da IA escolhida, pelo nome. Vazio: o app escolhe. */
@@ -122,6 +124,8 @@ export interface Estado {
   preferencias: Preferencias;
   /** O número que recebe tudo, quando o modo de teste está ligado. */
   teste: string | null;
+  /** O número da versão mais nova que esta. */
+  versaoNova: string | null;
 }
 
 export interface DadosEmpresa {
@@ -656,6 +660,7 @@ export interface Metodos {
   };
   "achar.baixarCeps": { parametros: { busca: number }; resultado: null };
   "achar.pararCeps": { parametros: Vazio; resultado: null };
+  "versao.abrir": { parametros: Vazio; resultado: null };
   "achar.abrirCredito": { parametros: Vazio; resultado: null };
   "achar.adicionar": { parametros: { ids: number[]; porNoFunil: boolean; campanha: number | null }; resultado: { novas: number; jaEstavam: number; naCampanha: number | null } };
   "achar.descartar": { parametros: { ids: number[]; descartar: boolean }; resultado: null };
@@ -811,7 +816,7 @@ export interface Metodos {
 export type Metodo = keyof Metodos;
 type Resposta = { id: number; resultado?: unknown; erro?: string };
 /** O que o app manda sem ser perguntado. */
-export type DoApp = { evento: "mudou" } | { evento: "assistente"; agora: Agora } | { evento: "captura" | "aviso"; texto: string };
+export type DoApp = { evento: "mudou" } | { evento: "assistente"; agora: Agora } | { evento: "captura" | "aviso"; texto: string } | { evento: "versao"; nova: string | null };
 
 declare global {
   interface Window {

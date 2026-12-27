@@ -3,7 +3,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "0.21.3",
+      "versao": "0.22.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -33,10 +33,16 @@
         "janelaWhatsapp": false,
         "tamanhoTexto": "normal",
         "barraRecolhida": false,
-        "avisoTarefa": "naHora"
+        "avisoTarefa": "naHora",
+        "avisarVersao": true
       },
-      "teste": null
+      "teste": null,
+      "versaoNova": null
     }
+  },
+  "versao.abrir": {
+    "parametros": {},
+    "resultado": null
   },
   "preferencias.salvar": {
     "parametros": {
@@ -57,7 +63,8 @@
       "limiteDolares": 5,
       "tamanhoTexto": "grande",
       "barraRecolhida": true,
-      "avisoTarefa": "naHora"
+      "avisoTarefa": "naHora",
+      "avisarVersao": true
     },
     "resultado": {
       "nomeNegocio": "Padaria da Ana",
@@ -81,7 +88,8 @@
       "janelaWhatsapp": false,
       "tamanhoTexto": "grande",
       "barraRecolhida": true,
-      "avisoTarefa": "naHora"
+      "avisoTarefa": "naHora",
+      "avisarVersao": true
     }
   },
   "pasta.abrir": {
@@ -123,7 +131,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "0.21.3",
+      "versao": "0.22.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -153,9 +161,11 @@
         "janelaWhatsapp": false,
         "tamanhoTexto": "normal",
         "barraRecolhida": false,
-        "avisoTarefa": "naHora"
+        "avisoTarefa": "naHora",
+        "avisarVersao": true
       },
-      "teste": null
+      "teste": null,
+      "versaoNova": null
     }
   },
   "dados.exportar": {

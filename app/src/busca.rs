@@ -53,6 +53,8 @@ pub enum Novidade {
     Modelo { erro: Option<String> },
     /// Os endereços de uma cidade vieram do IBGE, ou não.
     Ceps { vez: u64, cidade: Cidade, resultado: Result<Vec<crate::fontes::ceps::Cep>, String> },
+    /// O GitHub disse qual é a versão mais nova do app, ou não.
+    Versao { resultado: Result<String, String> },
     /// O assistente falou. `vez` diz em qual conversa: as que já foram fechadas não contam.
     Fala { vez: u64, fala: Fala },
     /// Outro programa de IA consultou o app e espera o resultado.
@@ -216,7 +218,7 @@ impl Buscador {
                 }
                 self.ver_sites(banco)
             }
-            Novidade::Conferida { .. } | Novidade::Escrita { .. } | Novidade::Sugerida { .. } | Novidade::Respondida { .. } | Novidade::Motor { .. } | Novidade::Escolhida { .. } | Novidade::Aparelho | Novidade::Transcrita { .. } | Novidade::Modelo { .. } | Novidade::Ceps { .. } | Novidade::Fala { .. } | Novidade::Consulta { .. } | Novidade::Ferramenta { .. } => Ok(()),
+            Novidade::Conferida { .. } | Novidade::Escrita { .. } | Novidade::Sugerida { .. } | Novidade::Respondida { .. } | Novidade::Motor { .. } | Novidade::Escolhida { .. } | Novidade::Aparelho | Novidade::Transcrita { .. } | Novidade::Modelo { .. } | Novidade::Ceps { .. } | Novidade::Versao { .. } | Novidade::Fala { .. } | Novidade::Consulta { .. } | Novidade::Ferramenta { .. } => Ok(()),
         }
     }
 
