@@ -1,0 +1,12 @@
+app/target/
+app/voz/
+interface/node_modules/
+interface/dist/
+instalador/saida/
+.claude/
+.env*
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.p12

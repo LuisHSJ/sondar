@@ -1,0 +1,3 @@
+# O executável leva o runtime do C dentro dele: nada de DLL extra para instalar.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

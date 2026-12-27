@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Página falsa, com a estrutura do WhatsApp Web que o leitor conhece. Nomes e textos inventados. -->
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>WhatsApp falso</title>
+<style>
+  body { margin: 0; display: flex; height: 100vh; font: 14px sans-serif; }
+  #side { width: 220px; border-right: 1px solid #ccc; }
+  #main { flex: 1; display: flex; flex-direction: column; }
+  [data-testid="conversation-panel-messages"] { flex: 1; overflow: auto; }
+  [data-id] { display: flex; margin: 4px 40px; }
+  .minha { justify-content: flex-end; }
+  [data-testid="msg-container"] { max-width: 60%; padding: 6px; background: #eee; }
+</style>
+<div id="side"><div id="pane-side"></div></div>
+<div id="main">
+  <header data-testid="conversation-header">
+    <span data-testid="conversation-info-header-chat-title" dir="auto">+55 62 99999-1234</span>
+  </header>
+  <div data-testid="conversation-panel-messages">
+    <span>Hoje</span>
+    <div role="row"><div data-id="A0"><span>As mensagens são protegidas.</span></div></div>
+    <div role="row"><div data-id="A1" data-virtualized="true"></div></div>
+    <div role="row"><div data-id="A2" class="minha"><div data-testid="msg-container">
+      <div class="copyable-text" data-pre-plain-text="[14:30, 23/12/2026] Loja: "><span data-testid="selectable-text">Oi, tudo bem?
+Vi o site de vocês.</span></div>
+      <span data-testid="msg-meta">14:30<span><svg><title>wds-ic-read</title></svg></span></span>
+    </div></div></div>
+    <div role="row"><div data-id="A3"><span data-icon="tail-in"></span><div data-testid="msg-container">
+      <div class="copyable-text" data-pre-plain-text="[14:32, 23/12/2026] Ana: Clínica: ">
+        <div data-testid="quoted-message" role="button"><span>Loja</span><span data-testid="selectable-text">Oi, tudo bem?</span></div>
+        <span data-testid="selectable-text">Oi! <b>Quanto</b> custa?</span></div>
+      <span data-testid="msg-meta">14:32</span>
+    </div></div></div>
+    <div role="row"><div data-id="A4"><div data-testid="msg-container">
+      <button data-icon="ptt-status"></button><span data-testid="msg-meta">14:33</span>
+    </div></div></div>
+    <!-- Os sinais se contradizem: tem o tique de enviada, mas está do lado das recebidas. -->
+    <div role="row"><div data-id="A5"><div data-testid="msg-container">
+      <div class="copyable-text" data-pre-plain-text="[14:34, 23/12/2026] Ana: Clínica: "><span data-testid="selectable-text">estranha</span></div>
+      <span data-testid="msg-meta">14:34<span data-icon="msg-check"></span></span>
+    </div></div></div>
+  </div>
+  <footer><div data-testid="conversation-compose-box-input" contenteditable="true" aria-label="Digite uma mensagem"></div></footer>
+</div>
+</html>

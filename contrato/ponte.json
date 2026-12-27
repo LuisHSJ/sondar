@@ -1,0 +1,2339 @@
+{
+  "app.estado": {
+    "parametros": {},
+    "resultado": {
+      "nome": "Sondar",
+      "versao": "0.21.3",
+      "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
+      "ultimaCopia": {
+        "arquivo": "crm-2026-12-23-160000000-manual.db",
+        "rotulo": "manual",
+        "criadaEm": "2026-12-23T16:00:00-03:00"
+      },
+      "avisoCopia": null,
+      "preferencias": {
+        "nomeNegocio": "",
+        "tema": "sistema",
+        "manterNaBandeja": true,
+        "pastaCopias": "",
+        "buscarNoMaps": true,
+        "verMapa": true,
+        "limiteDiario": 20,
+        "escreverComIa": true,
+        "responderComIa": true,
+        "assistenteComIa": true,
+        "consultaExterna": false,
+        "viaIa": "claudeCode",
+        "modeloIa": "sonnet",
+        "modelosIa": {},
+        "enderecoIa": "",
+        "limiteIa": 0,
+        "limiteDolares": 5,
+        "atalho": "ctrlAltR",
+        "janelaWhatsapp": false,
+        "tamanhoTexto": "normal",
+        "barraRecolhida": false,
+        "avisoTarefa": "naHora"
+      },
+      "teste": null
+    }
+  },
+  "preferencias.salvar": {
+    "parametros": {
+      "nomeNegocio": "Padaria da Ana",
+      "tema": "escuro",
+      "manterNaBandeja": false,
+      "buscarNoMaps": false,
+      "verMapa": true,
+      "limiteDiario": 30,
+      "escreverComIa": true,
+      "responderComIa": true,
+      "assistenteComIa": true,
+      "viaIa": "claudeCode",
+      "modeloIa": "sonnet",
+      "modeloEscrito": "",
+      "enderecoIa": "",
+      "limiteIa": 0,
+      "limiteDolares": 5,
+      "tamanhoTexto": "grande",
+      "barraRecolhida": true,
+      "avisoTarefa": "naHora"
+    },
+    "resultado": {
+      "nomeNegocio": "Padaria da Ana",
+      "tema": "escuro",
+      "manterNaBandeja": false,
+      "pastaCopias": "",
+      "buscarNoMaps": false,
+      "verMapa": true,
+      "limiteDiario": 30,
+      "escreverComIa": true,
+      "responderComIa": true,
+      "assistenteComIa": true,
+      "consultaExterna": false,
+      "viaIa": "claudeCode",
+      "modeloIa": "sonnet",
+      "modelosIa": {},
+      "enderecoIa": "",
+      "limiteIa": 0,
+      "limiteDolares": 5,
+      "atalho": "ctrlAltR",
+      "janelaWhatsapp": false,
+      "tamanhoTexto": "grande",
+      "barraRecolhida": true,
+      "avisoTarefa": "naHora"
+    }
+  },
+  "pasta.abrir": {
+    "parametros": {
+      "qual": "copias"
+    },
+    "resultado": null
+  },
+  "copia.criar": {
+    "parametros": {},
+    "resultado": {
+      "arquivo": "crm-2026-12-23-160000000-manual.db",
+      "rotulo": "manual",
+      "criadaEm": "2026-12-23T16:00:00-03:00"
+    }
+  },
+  "copia.listar": {
+    "parametros": {},
+    "resultado": [
+      {
+        "arquivo": "crm-2026-12-23-160000000-manual.db",
+        "rotulo": "manual",
+        "criadaEm": "2026-12-23T16:00:00-03:00"
+      },
+      {
+        "arquivo": "crm-2026-12-22-090000000-automatica.db",
+        "rotulo": "automatica",
+        "criadaEm": "2026-12-22T09:00:00-03:00"
+      }
+    ]
+  },
+  "copia.restaurar": {
+    "parametros": {
+      "arquivo": "crm-2026-12-23-160000000-manual.db"
+    },
+    "resultado": true
+  },
+  "copia.escolherPasta": {
+    "parametros": {},
+    "resultado": {
+      "nome": "Sondar",
+      "versao": "0.21.3",
+      "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
+      "ultimaCopia": {
+        "arquivo": "crm-2026-12-23-160000000-manual.db",
+        "rotulo": "manual",
+        "criadaEm": "2026-12-23T16:00:00-03:00"
+      },
+      "avisoCopia": null,
+      "preferencias": {
+        "nomeNegocio": "",
+        "tema": "sistema",
+        "manterNaBandeja": true,
+        "pastaCopias": "D:\\Copias",
+        "buscarNoMaps": true,
+        "verMapa": true,
+        "limiteDiario": 20,
+        "escreverComIa": true,
+        "responderComIa": true,
+        "assistenteComIa": true,
+        "consultaExterna": false,
+        "viaIa": "claudeCode",
+        "modeloIa": "sonnet",
+        "modelosIa": {},
+        "enderecoIa": "",
+        "limiteIa": 0,
+        "limiteDolares": 5,
+        "atalho": "ctrlAltR",
+        "janelaWhatsapp": false,
+        "tamanhoTexto": "normal",
+        "barraRecolhida": false,
+        "avisoTarefa": "naHora"
+      },
+      "teste": null
+    }
+  },
+  "dados.exportar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "hoje.abrir": {
+    "parametros": {},
+    "resultado": {
+      "dia": "2026-12-23",
+      "atrasadas": [
+        {
+          "id": 1,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Mandar orçamento",
+          "dia": "2026-12-22",
+          "hora": "10:00"
+        }
+      ],
+      "hoje": [
+        {
+          "id": 2,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Ligar para a Ana",
+          "dia": "2026-12-23",
+          "hora": "10:00"
+        }
+      ],
+      "proximas": [
+        {
+          "id": 3,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Reunião na loja",
+          "dia": "2026-12-24",
+          "hora": "14:30"
+        }
+      ],
+      "depois": [
+        {
+          "id": 4,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Perguntar do contrato",
+          "dia": "2027-01-15",
+          "hora": null
+        }
+      ],
+      "parados": [
+        {
+          "id": 3,
+          "empresaId": 2,
+          "empresa": "Oficina Central",
+          "titulo": "Cardápio digital",
+          "valorCentavos": 150000,
+          "etapaId": 3,
+          "situacao": "aberto",
+          "motivoPerda": null,
+          "fechadoEm": null,
+          "paradoHa": 12,
+          "proximaTarefa": null,
+          "proximaMensagem": null
+        }
+      ],
+      "respostas": [
+        {
+          "id": 50,
+          "empresaId": 5,
+          "empresa": "Barbearia do Zé",
+          "texto": "Quanto custa um site?",
+          "em": "2026-12-23T13:00:00Z",
+          "canalId": 1,
+          "telefone": "5562988880005",
+          "saindo": null,
+          "pediuParar": false,
+          "sugestao": null,
+          "robo": null,
+          "assumiu": false,
+          "daIa": false,
+          "passada": null,
+          "assumida": false
+        }
+      ],
+      "robos": [
+        {
+          "id": 52,
+          "empresaId": 7,
+          "empresa": "Clínica Sol",
+          "texto": "Escolha uma opção:\n1 - Agendamento\n2 - Falar com atendente",
+          "em": "2026-12-23T12:30:00Z",
+          "canalId": 3,
+          "telefone": "5562988880007",
+          "saindo": null,
+          "pediuParar": false,
+          "sugestao": null,
+          "robo": {
+            "opcoes": [
+              { "nome": "Agendamento", "enviar": "1" },
+              { "nome": "Falar com atendente", "enviar": "2" }
+            ],
+            "sugerida": 1,
+            "texto": "2",
+            "botoes": false
+          },
+          "assumiu": false,
+          "daIa": false,
+          "passada": null,
+          "assumida": false
+        }
+      ],
+      "respondidas": [
+        {
+          "id": 51,
+          "empresaId": 6,
+          "empresa": "Salão da Bia",
+          "texto": "Mando a ideia amanhã cedo.",
+          "em": "2026-12-23T12:00:00Z",
+          "canalId": 2,
+          "telefone": "5562988880006",
+          "saindo": null,
+          "pediuParar": false,
+          "sugestao": null,
+          "robo": null,
+          "assumiu": false,
+          "daIa": false,
+          "passada": null,
+          "assumida": false
+        }
+      ],
+      "numerosNovos": [
+        {
+          "id": 1,
+          "numero": "5562977771234",
+          "em": "2026-12-23T12:30:00Z"
+        }
+      ],
+      "fila": {
+        "limite": 20,
+        "enviadas": 3,
+        "prontas": 2,
+        "itens": [
+          {
+            "id": 2,
+            "empresaId": 4,
+            "empresa": "Barbearia Central",
+            "cidade": "Goiânia",
+            "atividade": "Barbearia",
+            "campanha": "Sites",
+            "passo": 1,
+            "passos": 2,
+            "dia": "2026-12-23",
+            "texto": "Oi, Barbearia Central!",
+            "telefone": "5562988880002",
+            "outras": 0,
+            "aberto": true,
+            "nota": null,
+            "motivos": [],
+            "origem": "ia",
+            "fatos": [
+              {
+                "texto": "O perfil da empresa no Google não mostra site",
+                "fonte": "Google, 20/12/2026"
+              }
+            ],
+            "aprovada": false,
+            "saida": null,
+            "impedimento": null
+          },
+          {
+            "id": 1,
+            "empresaId": 3,
+            "empresa": "Clínica Sorriso",
+            "cidade": "Goiânia",
+            "atividade": "Barbearia",
+            "campanha": "Sites",
+            "passo": 1,
+            "passos": 2,
+            "dia": "2026-12-23",
+            "texto": "Oi, Clínica Sorriso!",
+            "telefone": "5562988880001",
+            "outras": 2,
+            "aberto": false,
+            "nota": 72,
+            "motivos": [
+              {
+                "texto": "Não achei site",
+                "pontos": 50
+              },
+              {
+                "texto": "57 avaliações no Google",
+                "pontos": 12
+              }
+            ],
+            "origem": "campanha",
+            "fatos": [],
+            "aprovada": false,
+            "saida": null,
+            "impedimento": {
+              "texto": "O telefone também é de outra empresa",
+              "aprovavel": true
+            }
+          }
+        ]
+      },
+      "semana": {
+        "passada": {
+          "de": "2026-12-14",
+          "ate": "2026-12-20",
+          "abordadas": 14,
+          "responderam": 3,
+          "mensagens": 21,
+          "ligacoes": 2,
+          "reunioes": 1,
+          "ganhos": 1,
+          "ganhoCentavos": 150000,
+          "perdidos": 0,
+          "tarefasFeitas": 6
+        },
+        "anterior": {
+          "de": "2026-12-07",
+          "ate": "2026-12-13",
+          "abordadas": 9,
+          "responderam": 1,
+          "mensagens": 12,
+          "ligacoes": 0,
+          "reunioes": 0,
+          "ganhos": 0,
+          "ganhoCentavos": 0,
+          "perdidos": 1,
+          "tarefasFeitas": 4
+        }
+      },
+      "whatsapp": {
+        "desconhecida": null,
+        "chegaram": [
+          {
+            "empresaId": 1,
+            "empresa": "Pão Bom"
+          }
+        ],
+        "mudou": false
+      },
+      "avisoCopia": null,
+      "aparelho": {
+        "conexao": "desligado",
+        "qr": null,
+        "numero": null,
+        "aviso": null,
+        "ajustes": {
+          "dias": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "de": "09:00",
+          "ate": "18:00",
+          "intervalo": 5,
+          "porDia": 10,
+          "aprovar": true,
+          "devagarDesde": null
+        },
+        "ligado": false,
+        "travado": null,
+        "agora": null,
+        "alerta": null,
+        "freio": false,
+        "limiteDeHoje": 10,
+        "modo": {
+          "ligado": false,
+          "desde": null,
+          "porConversa": 6,
+          "porDia": 60,
+          "aQualquerHora": false,
+          "campanhas": false,
+          "agora": null,
+          "hoje": 0
+        }
+      }
+    }
+  },
+  "empresas.listar": {
+    "parametros": {
+      "busca": "pao",
+      "cidade": null,
+      "filtro": "todas",
+      "inicio": 0,
+      "limite": 100,
+      "ordem": "nome",
+      "descendente": false
+    },
+    "resultado": {
+      "total": 2,
+      "itens": [
+        {
+          "id": 1,
+          "nome": "Pão Bom",
+          "cidade": "Goiânia",
+          "uf": "GO",
+          "atividade": "Padaria",
+          "telefone": "5562999991234",
+          "etapa": "Novo",
+          "proximaTarefa": "2026-12-24"
+        },
+        {
+          "id": 2,
+          "nome": "Oficina Central",
+          "cidade": "Anápolis",
+          "uf": "GO",
+          "atividade": "Oficina mecânica",
+          "telefone": null,
+          "etapa": null,
+          "proximaTarefa": null
+        }
+      ],
+      "cidades": [
+        "Anápolis",
+        "Goiânia"
+      ]
+    }
+  },
+  "empresa.abrir": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": {
+      "id": 1,
+      "bloqueadaEm": null,
+      "dados": {
+        "nome": "Pão Bom",
+        "razaoSocial": "Ana Pães Ltda",
+        "cnpj": "11222333000181",
+        "atividade": "Padaria",
+        "cidade": "Goiânia",
+        "uf": "GO",
+        "endereco": "Rua 1, 10",
+        "site": "https://paobom.com.br"
+      },
+      "origens": [
+        {
+          "fonte": "manual",
+          "detalhe": null,
+          "em": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "contatos": [
+        {
+          "id": 1,
+          "nome": "Ana Lima",
+          "cargo": "Dona"
+        }
+      ],
+      "canais": [
+        {
+          "id": 1,
+          "contatoId": 1,
+          "tipo": "telefone",
+          "valor": "5562999991234",
+          "estado": "provavel"
+        },
+        {
+          "id": 2,
+          "contatoId": 1,
+          "tipo": "email",
+          "valor": "ana@paobom.com.br",
+          "estado": "provavel"
+        }
+      ],
+      "negocios": [
+        {
+          "id": 1,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Site novo",
+          "valorCentavos": 150000,
+          "etapaId": 1,
+          "situacao": "aberto",
+          "motivoPerda": null,
+          "fechadoEm": null,
+          "paradoHa": 3,
+          "proximaTarefa": "2026-12-24",
+          "proximaMensagem": "2099-01-05"
+        },
+        {
+          "id": 2,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Site novo",
+          "valorCentavos": 150000,
+          "etapaId": 1,
+          "situacao": "perdido",
+          "motivoPerda": "Achou caro",
+          "fechadoEm": "2026-12-20T14:00:00Z",
+          "paradoHa": 3,
+          "proximaTarefa": "2026-12-24",
+          "proximaMensagem": "2099-01-05"
+        }
+      ],
+      "tarefas": [
+        {
+          "id": 2,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Ligar para a Ana",
+          "dia": "2026-12-23",
+          "hora": "10:00"
+        }
+      ],
+      "campanhas": [
+        {
+          "id": 1,
+          "campanha": "Sites",
+          "passo": 2,
+          "passos": 3,
+          "dia": "2099-01-05",
+          "pausada": false,
+          "aberta": false
+        }
+      ],
+      "eventos": [
+        {
+          "id": 3,
+          "tipo": "nota",
+          "texto": "Gostou da ideia. Quer ver um exemplo antes.",
+          "em": "2026-12-22T18:20:00Z",
+          "automatica": false,
+          "audio": null,
+          "anexo": null,
+          "entregueEm": null,
+          "lidaEm": null,
+          "porIa": false
+        },
+        {
+          "id": 2,
+          "tipo": "etapa",
+          "texto": "De Novo para Contato feito",
+          "em": "2026-12-21T13:00:00Z",
+          "automatica": false,
+          "audio": null,
+          "anexo": null,
+          "entregueEm": null,
+          "lidaEm": null,
+          "porIa": false
+        },
+        {
+          "id": 1,
+          "tipo": "negocio",
+          "texto": "Entrou no funil em Novo",
+          "em": "2026-12-20T13:00:00Z",
+          "automatica": false,
+          "audio": null,
+          "anexo": null,
+          "entregueEm": null,
+          "lidaEm": null,
+          "porIa": false
+        }
+      ],
+      "repetidas": [
+        {
+          "id": 2,
+          "nome": "Pão Bom",
+          "cidade": "Goiânia",
+          "igual": "telefone"
+        }
+      ],
+      "pesquisa": {
+        "id": 4,
+        "empresaId": 1,
+        "descartado": false,
+        "nome": "Clínica Exemplo",
+        "razaoSocial": "Clinica Exemplo Ltda",
+        "cnpj": "11222333000181",
+        "atividade": "Atividade odontológica",
+        "endereco": "Avenida das Flores, 182, Sala 5, Setor Sul",
+        "cidade": "Goiânia",
+        "uf": "GO",
+        "telefones": [
+          {
+            "valor": "5562999990000",
+            "fonte": "receita"
+          }
+        ],
+        "emails": [],
+        "site": null,
+        "rede": null,
+        "naReceita": true,
+        "noMaps": false,
+        "notaGoogle": null,
+        "avaliacoes": null,
+        "abertura": "2026-11-20",
+        "porte": "Micro Empresa",
+        "socios": [
+          "Ana de Lima",
+          "Beto Souza"
+        ],
+        "situacao": "ativa",
+        "receitaEm": "2026-12-23T12:00:00Z",
+        "analise": null,
+        "nota": 35,
+        "motivos": [
+          {
+            "texto": "Tem celular, provável WhatsApp",
+            "pontos": 25
+          }
+        ],
+        "talvez": null,
+        "posicao": null,
+        "aproximada": false
+      }
+    }
+  },
+  "empresa.resumo": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": {
+      "quem": [
+        {
+          "texto": "Padaria, Goiânia, GO",
+          "fonte": null
+        }
+      ],
+      "decide": [
+        {
+          "texto": "Ana Lima, Dona",
+          "fonte": null
+        }
+      ],
+      "presenca": [
+        {
+          "texto": "https://paobom.com.br",
+          "fonte": null
+        }
+      ],
+      "ganchos": [
+        {
+          "texto": "Empresa aberta em 20/11/2026",
+          "fonte": "Receita, 20/12/2026"
+        }
+      ],
+      "riscos": [
+        {
+          "texto": "Já houve um negócio perdido, achou caro",
+          "fonte": null
+        }
+      ]
+    }
+  },
+  "empresa.salvar": {
+    "parametros": {
+      "id": null,
+      "dados": {
+        "nome": "Floricultura A",
+        "razaoSocial": "Ana Pães Ltda",
+        "cnpj": "",
+        "atividade": "Padaria",
+        "cidade": "Goiânia",
+        "uf": "GO",
+        "endereco": "Rua 1, 10",
+        "site": "https://paobom.com.br"
+      },
+      "contato": {
+        "nome": "Bia",
+        "telefone": "62 98888-1234",
+        "email": ""
+      }
+    },
+    "resultado": 3
+  },
+  "empresa.apagar": {
+    "parametros": {
+      "id": 2
+    },
+    "resultado": null
+  },
+  "empresa.juntar": {
+    "parametros": {
+      "manter": 1,
+      "remover": 2
+    },
+    "resultado": null
+  },
+  "empresa.abrirSite": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "empresa.bloquear": {
+    "parametros": {
+      "id": 1,
+      "bloquear": true
+    },
+    "resultado": null
+  },
+  "contato.salvar": {
+    "parametros": {
+      "id": null,
+      "empresaId": 1,
+      "nome": "Beto",
+      "cargo": "Gerente"
+    },
+    "resultado": 2
+  },
+  "contato.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "canal.salvar": {
+    "parametros": {
+      "id": 1,
+      "canal": {
+        "empresaId": 1,
+        "contatoId": 1,
+        "tipo": "telefone",
+        "valor": "(62) 99999-1234",
+        "estado": "confirmado"
+      }
+    },
+    "resultado": null
+  },
+  "canal.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "canal.abrir": {
+    "parametros": {
+      "id": 1,
+      "como": "whatsapp"
+    },
+    "resultado": null
+  },
+  "funil.abrir": {
+    "parametros": {
+      "situacao": "aberto"
+    },
+    "resultado": {
+      "etapas": [
+        {
+          "id": 1,
+          "nome": "Novo"
+        },
+        {
+          "id": 2,
+          "nome": "Contato feito"
+        },
+        {
+          "id": 3,
+          "nome": "Conversando"
+        },
+        {
+          "id": 4,
+          "nome": "Reunião"
+        },
+        {
+          "id": 5,
+          "nome": "Proposta"
+        }
+      ],
+      "negocios": [
+        {
+          "id": 3,
+          "empresaId": 2,
+          "empresa": "Oficina Central",
+          "titulo": "Cardápio digital",
+          "valorCentavos": 150000,
+          "etapaId": 3,
+          "situacao": "aberto",
+          "motivoPerda": null,
+          "fechadoEm": null,
+          "paradoHa": 12,
+          "proximaTarefa": null,
+          "proximaMensagem": null
+        },
+        {
+          "id": 1,
+          "empresaId": 1,
+          "empresa": "Pão Bom",
+          "titulo": "Site novo",
+          "valorCentavos": 150000,
+          "etapaId": 1,
+          "situacao": "aberto",
+          "motivoPerda": null,
+          "fechadoEm": null,
+          "paradoHa": 3,
+          "proximaTarefa": "2026-12-24",
+          "proximaMensagem": null
+        }
+      ]
+    }
+  },
+  "resultados.abrir": {
+    "parametros": {
+      "dias": 30
+    },
+    "resultado": {
+      "de": "2026-11-26",
+      "ate": "2026-12-25",
+      "primeira": "2026-09-14",
+      "caminho": {
+        "abordadas": 126,
+        "responderam": 31,
+        "reuniao": 9,
+        "compraram": 4,
+        "vendidoCentavos": 730000
+      },
+      "anterior": {
+        "abordadas": 98,
+        "responderam": 19,
+        "reuniao": 6,
+        "compraram": 2,
+        "vendidoCentavos": 310000
+      },
+      "ramos": [
+        {
+          "nome": "Clínica odontológica",
+          "abordadas": 52,
+          "responderam": 17
+        },
+        {
+          "nome": "Padaria",
+          "abordadas": 34,
+          "responderam": 8
+        },
+        {
+          "nome": "Barbearia",
+          "abordadas": 22,
+          "responderam": 4
+        },
+        {
+          "nome": "Oficina mecânica",
+          "abordadas": 18,
+          "responderam": 2
+        }
+      ],
+      "cidades": [
+        {
+          "nome": "Goiânia",
+          "abordadas": 88,
+          "responderam": 24
+        },
+        {
+          "nome": "Anápolis",
+          "abordadas": 38,
+          "responderam": 7
+        }
+      ],
+      "campanhas": [
+        {
+          "nome": "Sites em Goiânia",
+          "abordadas": 81,
+          "responderam": 23
+        },
+        {
+          "nome": "Cardápio digital",
+          "abordadas": 45,
+          "responderam": 8
+        }
+      ],
+      "perdidos": 11,
+      "motivos": [
+        {
+          "motivo": "Parou de responder",
+          "vezes": 5
+        },
+        {
+          "motivo": "Preço",
+          "vezes": 3
+        },
+        {
+          "motivo": "Já tem quem faça",
+          "vezes": 2
+        },
+        {
+          "motivo": "Sem interesse agora",
+          "vezes": 1
+        }
+      ],
+      "semanas": [
+        {
+          "segunda": "2026-11-23",
+          "abordadas": 22
+        },
+        {
+          "segunda": "2026-11-30",
+          "abordadas": 31
+        },
+        {
+          "segunda": "2026-12-07",
+          "abordadas": 18
+        },
+        {
+          "segunda": "2026-12-14",
+          "abordadas": 29
+        },
+        {
+          "segunda": "2026-12-21",
+          "abordadas": 26
+        }
+      ]
+    }
+  },
+  "etapas.salvar": {
+    "parametros": {
+      "etapas": [
+        {
+          "id": 1,
+          "nome": "Novo"
+        },
+        {
+          "id": null,
+          "nome": "Visita"
+        }
+      ]
+    },
+    "resultado": null
+  },
+  "negocio.salvar": {
+    "parametros": {
+      "id": null,
+      "negocio": {
+        "empresaId": 1,
+        "titulo": "Site novo",
+        "valorCentavos": 150000,
+        "etapaId": null
+      }
+    },
+    "resultado": 5
+  },
+  "negocio.mover": {
+    "parametros": {
+      "id": 1,
+      "etapaId": 2
+    },
+    "resultado": null
+  },
+  "negocio.fechar": {
+    "parametros": {
+      "id": 1,
+      "ganho": false,
+      "motivo": "Achou caro",
+      "valorCentavos": null,
+      "falarEmMeses": null
+    },
+    "resultado": null
+  },
+  "negocio.reabrir": {
+    "parametros": {
+      "id": 2
+    },
+    "resultado": null
+  },
+  "negocio.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "evento.registrar": {
+    "parametros": {
+      "empresaId": 1,
+      "tipo": "ligacao",
+      "texto": "Pediu para ligar amanhã"
+    },
+    "resultado": {
+      "automatica": false
+    }
+  },
+  "evento.apagar": {
+    "parametros": {
+      "id": 5
+    },
+    "resultado": null
+  },
+  "evento.encerrar": {
+    "parametros": {
+      "id": 50,
+      "encerrar": true
+    },
+    "resultado": null
+  },
+  "captura.sugerir": {
+    "parametros": {
+      "texto": "Oi! Meu número novo é (62) 99999-1234"
+    },
+    "resultado": {
+      "empresas": [
+        {
+          "id": 1,
+          "nome": "Pão Bom",
+          "cidade": "Goiânia",
+          "certa": true,
+          "em": null
+        }
+      ],
+      "telefone": "5562999991234",
+      "email": null,
+      "automatica": false
+    }
+  },
+  "whatsapp.mostrar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "conversa.ligar": {
+    "parametros": {
+      "nome": "Ana",
+      "empresaId": 1
+    },
+    "resultado": null
+  },
+  "evento.marcarAutomatica": {
+    "parametros": {
+      "id": 50,
+      "automatica": true
+    },
+    "resultado": null
+  },
+  "campanha.listar": {
+    "parametros": {},
+    "resultado": [
+      {
+        "id": 1,
+        "nome": "Sites em Goiânia",
+        "oferta": "Sites para empresas que ainda não têm um",
+        "pausada": false,
+        "passos": [
+          {
+            "dias": 0,
+            "texto": "Oi, {empresa}!"
+          },
+          {
+            "dias": 2,
+            "texto": "Conseguiu ver?"
+          }
+        ],
+        "empresas": 3,
+        "abordadas": 1,
+        "responderam": 1,
+        "naFila": 2
+      }
+    ]
+  },
+  "campanha.salvar": {
+    "parametros": {
+      "id": 1,
+      "campanha": {
+        "nome": "Sites",
+        "oferta": "Sites",
+        "passos": [
+          {
+            "dias": 0,
+            "texto": "Oi, {empresa}!"
+          }
+        ]
+      }
+    },
+    "resultado": 1
+  },
+  "campanha.pausar": {
+    "parametros": {
+      "id": 1,
+      "pausada": true
+    },
+    "resultado": null
+  },
+  "campanha.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "campanha.candidatas": {
+    "parametros": {
+      "id": 1,
+      "texto": "",
+      "cidade": null,
+      "filtro": "todas",
+      "semSite": false,
+      "limite": 100
+    },
+    "resultado": {
+      "total": 2,
+      "semContato": 1,
+      "itens": [
+        {
+          "id": 1,
+          "nome": "Pão Bom",
+          "cidade": "Goiânia",
+          "atividade": "Padaria",
+          "telefone": "5562999991234",
+          "outras": 0,
+          "nota": 72,
+          "motivos": [
+            {
+              "texto": "Não achei site",
+              "pontos": 50
+            },
+            {
+              "texto": "57 avaliações no Google",
+              "pontos": 12
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "nome": "Oficina Central",
+          "cidade": null,
+          "atividade": null,
+          "telefone": "556233331234",
+          "outras": 2,
+          "nota": null,
+          "motivos": []
+        }
+      ],
+      "cidades": [
+        "Goiânia"
+      ]
+    }
+  },
+  "campanha.adicionar": {
+    "parametros": {
+      "id": 1,
+      "empresas": [
+        1
+      ]
+    },
+    "resultado": 1
+  },
+  "campanha.empresas": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": [
+      {
+        "id": 1,
+        "empresaId": 3,
+        "empresa": "Clínica Sorriso",
+        "passo": 1,
+        "estado": "rascunho",
+        "motivo": null,
+        "dia": "2026-12-23",
+        "enviadoEm": null,
+        "respondeu": false
+      },
+      {
+        "id": 4,
+        "empresaId": 5,
+        "empresa": "Barbearia do Zé",
+        "passo": 2,
+        "estado": "cancelado",
+        "motivo": "respondeu",
+        "dia": "2026-12-25",
+        "enviadoEm": null,
+        "respondeu": true
+      }
+    ]
+  },
+  "fila.escrever": {
+    "parametros": {
+      "id": 1,
+      "texto": "Oi!"
+    },
+    "resultado": null
+  },
+  "fila.gerar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": {
+      "texto": "Oi! Vi que o perfil da Clínica Sorriso no Google não mostra um site. Posso te mostrar um exemplo?",
+      "fatos": [
+        {
+          "texto": "O perfil da empresa no Google não mostra site",
+          "fonte": "Google, 20/12/2026"
+        }
+      ]
+    }
+  },
+  "fila.abrir": {
+    "parametros": {
+      "id": 1,
+      "texto": "Oi!"
+    },
+    "resultado": null
+  },
+  "fila.enviei": {
+    "parametros": {
+      "id": 2
+    },
+    "resultado": null
+  },
+  "fila.semWhatsapp": {
+    "parametros": {
+      "id": 2
+    },
+    "resultado": false
+  },
+  "fila.adiar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "fila.pular": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "fila.desfazer": {
+    "parametros": {
+      "id": 3
+    },
+    "resultado": null
+  },
+  "fila.naoSaiu": {
+    "parametros": {
+      "id": 2
+    },
+    "resultado": null
+  },
+  "fila.aprovar": {
+    "parametros": {
+      "ids": [
+        1
+      ],
+      "aprovar": true
+    },
+    "resultado": 1
+  },
+  "fila.enviar": {
+    "parametros": {
+      "id": 1,
+      "texto": "Oi!"
+    },
+    "resultado": null
+  },
+  "tarefa.salvar": {
+    "parametros": {
+      "id": null,
+      "empresaId": 1,
+      "titulo": "Ligar",
+      "dia": "2026-12-24",
+      "hora": null
+    },
+    "resultado": null
+  },
+  "tarefa.concluir": {
+    "parametros": {
+      "id": 1,
+      "feita": true
+    },
+    "resultado": null
+  },
+  "tarefa.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": {
+      "empresaId": 1,
+      "titulo": "Ligar",
+      "dia": "2026-12-24",
+      "hora": "10:00",
+      "criadaEm": "2026-12-20T13:00:00Z",
+      "concluidaEm": null
+    }
+  },
+  "tarefa.voltar": {
+    "parametros": {
+      "tarefa": {
+        "empresaId": 1,
+        "titulo": "Ligar",
+        "dia": "2026-12-24",
+        "hora": "10:00",
+        "criadaEm": "2026-12-20T13:00:00Z",
+        "concluidaEm": null
+      }
+    },
+    "resultado": null
+  },
+  "importacao.ler": {
+    "parametros": {
+      "arquivo": {
+        "nome": "clientes.csv",
+        "conteudo": "Tm9tZTtUZWxlZm9uZQpGbG9yaWN1bHR1cmEgQTsxMjMK"
+      }
+    },
+    "resultado": {
+      "colunas": [
+        {
+          "titulo": "Nome",
+          "exemplo": "Floricultura A",
+          "campo": "nome"
+        },
+        {
+          "titulo": "Telefone",
+          "exemplo": "123",
+          "campo": "telefone"
+        }
+      ],
+      "linhas": 1
+    }
+  },
+  "importacao.executar": {
+    "parametros": {
+      "arquivo": {
+        "nome": "clientes.csv",
+        "conteudo": "Tm9tZTtUZWxlZm9uZQpGbG9yaWN1bHR1cmEgQTsxMjMK"
+      },
+      "mapa": [
+        "nome",
+        "telefone"
+      ],
+      "porNoFunil": true,
+      "confirmar": false
+    },
+    "resultado": {
+      "novas": 1,
+      "completadas": 0,
+      "iguais": 0,
+      "ignoradas": 0,
+      "avisos": [
+        {
+          "linha": 2,
+          "texto": "o telefone 123 não é válido"
+        }
+      ]
+    }
+  },
+  "empresa.conferirCnpj": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "achar.abrir": {
+    "parametros": {},
+    "resultado": {
+      "buscas": [
+        {
+          "id": 1,
+          "ramo": "Clínicas odontológicas",
+          "cidade": "Goiânia, GO",
+          "em": "2026-12-23T12:00:00Z",
+          "rodando": true,
+          "andamento": {
+            "receita": {
+              "estado": "pronta",
+              "quantas": 2,
+              "total": null,
+              "mensagem": null
+            },
+            "maps": {
+              "estado": "limite",
+              "quantas": 2,
+              "total": null,
+              "mensagem": "Pode haver mais empresas: a busca parou no limite de consultas ao Google"
+            },
+            "sites": {
+              "estado": "rodando",
+              "quantas": 1,
+              "total": 4,
+              "mensagem": null
+            }
+          },
+          "total": 3,
+          "aberturaMaisNova": "2026-11-20",
+          "centro": {
+            "lat": -16.6864,
+            "lon": -49.2643
+          },
+          "areas": [
+            {
+              "lat": -16.6864,
+              "lon": -49.2643
+            }
+          ]
+        }
+      ],
+      "pesos": {
+        "semSite": 2,
+        "soRede": 2,
+        "siteRuim": 2,
+        "siteBom": 0,
+        "bemAvaliada": 2,
+        "poucasAvaliacoes": 0,
+        "malAvaliada": 0,
+        "anuncia": 1,
+        "recente": 2,
+        "antiga": 0,
+        "celular": 2,
+        "fixo": 2,
+        "email": 2
+      },
+      "modelos": [
+        {
+          "nome": "Sites",
+          "pesos": {
+            "semSite": 2,
+            "soRede": 2,
+            "siteRuim": 2,
+            "siteBom": 0,
+            "bemAvaliada": 2,
+            "poucasAvaliacoes": 0,
+            "malAvaliada": 0,
+            "anuncia": 1,
+            "recente": 2,
+            "antiga": 0,
+            "celular": 2,
+            "fixo": 2,
+            "email": 2
+          }
+        }
+      ],
+      "primeiro": "Primeiro vêm as empresas sem site ou com um site com problema."
+    }
+  },
+  "achar.opcoes": {
+    "parametros": {},
+    "resultado": {
+      "ramos": [
+        "Clínicas odontológicas",
+        "Padarias"
+      ],
+      "cidades": [
+        "Goiânia, GO",
+        "Anápolis, GO"
+      ]
+    }
+  },
+  "achar.iniciar": {
+    "parametros": {
+      "ramo": "Padarias",
+      "cidade": "Goiânia, GO"
+    },
+    "resultado": 2
+  },
+  "achar.parar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "achar.listar": {
+    "parametros": {
+      "busca": 1,
+      "texto": "",
+      "filtro": "todas",
+      "noMapa": false,
+      "aproximadas": false,
+      "limite": 100
+    },
+    "resultado": {
+      "busca": {
+        "id": 1,
+        "ramo": "Clínicas odontológicas",
+        "cidade": "Goiânia, GO",
+        "em": "2026-12-23T12:00:00Z",
+        "rodando": true,
+        "andamento": {
+          "receita": {
+            "estado": "pronta",
+            "quantas": 2,
+            "total": null,
+            "mensagem": null
+          },
+          "maps": {
+            "estado": "limite",
+            "quantas": 2,
+            "total": null,
+            "mensagem": "Pode haver mais empresas: a busca parou no limite de consultas ao Google"
+          },
+          "sites": {
+            "estado": "rodando",
+            "quantas": 1,
+            "total": 4,
+            "mensagem": null
+          }
+        },
+        "total": 3,
+        "aberturaMaisNova": "2026-11-20",
+        "centro": {
+          "lat": -16.6864,
+          "lon": -49.2643
+        },
+        "areas": [
+          {
+            "lat": -16.6864,
+            "lon": -49.2643
+          }
+        ]
+      },
+      "total": 3,
+      "semPosicao": 1,
+      "peloCep": 0,
+      "ceps": {
+        "estado": "falta",
+        "baixados": 0,
+        "bytes": 0,
+        "erro": null
+      },
+      "itens": [
+        {
+          "id": 1,
+          "empresaId": null,
+          "descartado": false,
+          "nome": "Clínica Sorriso",
+          "razaoSocial": "Ana Lima Odontologia Ltda",
+          "cnpj": "22333444000181",
+          "atividade": "Dentista",
+          "endereco": "Av. das Flores, 182",
+          "cidade": "Goiânia",
+          "uf": "GO",
+          "telefones": [
+            {
+              "valor": "5562999990000",
+              "fonte": "maps"
+            }
+          ],
+          "emails": [
+            "oi@sorriso.com.br"
+          ],
+          "site": "https://sorriso.com.br",
+          "rede": "https://www.instagram.com/sorriso/",
+          "naReceita": true,
+          "noMaps": true,
+          "notaGoogle": 4.8,
+          "avaliacoes": 57,
+          "abertura": "2026-11-20",
+          "porte": "Micro Empresa",
+          "socios": [
+            "Ana Lima"
+          ],
+          "situacao": null,
+          "receitaEm": "2026-12-23T12:00:00Z",
+          "analise": {
+            "situacao": "foraDoAr",
+            "detalhe": "sem resposta a tempo",
+            "seguro": null,
+            "celular": null,
+            "lento": null,
+            "contato": null,
+            "anuncios": null,
+            "em": "2026-12-23T12:00:00Z"
+          },
+          "nota": 95,
+          "motivos": [
+            {
+              "texto": "O site do perfil não abre",
+              "pontos": 45
+            },
+            {
+              "texto": "Tem celular, provável WhatsApp",
+              "pontos": 25
+            },
+            {
+              "texto": "Nota 4,8 no Google, com 57 avaliações",
+              "pontos": 15
+            },
+            {
+              "texto": "Aberta em 20/11/2026",
+              "pontos": 10
+            }
+          ],
+          "talvez": null,
+          "posicao": {
+            "lat": -16.69,
+            "lon": -49.26
+          },
+          "aproximada": false
+        },
+        {
+          "id": 3,
+          "empresaId": null,
+          "descartado": false,
+          "nome": "Souza Implantes Dentários",
+          "razaoSocial": null,
+          "cnpj": null,
+          "atividade": "Dentista",
+          "endereco": "Av. das Flores, 182",
+          "cidade": "Goiânia",
+          "uf": "GO",
+          "telefones": [],
+          "emails": [],
+          "site": null,
+          "rede": null,
+          "naReceita": false,
+          "noMaps": true,
+          "notaGoogle": null,
+          "avaliacoes": null,
+          "abertura": null,
+          "porte": null,
+          "socios": [],
+          "situacao": null,
+          "receitaEm": null,
+          "analise": null,
+          "nota": 50,
+          "motivos": [
+            {
+              "texto": "Sem site no perfil do Google",
+              "pontos": 50
+            },
+            {
+              "texto": "Sem telefone nem e-mail",
+              "pontos": 0
+            },
+            {
+              "texto": "Data de abertura desconhecida: não achei na Receita",
+              "pontos": null
+            }
+          ],
+          "talvez": {
+            "id": 2,
+            "nome": "Maria Souza Prado",
+            "endereco": null
+          },
+          "posicao": null,
+          "aproximada": false
+        }
+      ]
+    }
+  },
+  "achar.baixarCeps": {
+    "parametros": {
+      "busca": 1
+    },
+    "resultado": null
+  },
+  "achar.pararCeps": {
+    "parametros": {},
+    "resultado": null
+  },
+  "achar.abrirCredito": {
+    "parametros": {},
+    "resultado": null
+  },
+  "achar.adicionar": {
+    "parametros": {
+      "ids": [
+        1
+      ],
+      "porNoFunil": true,
+      "campanha": 1
+    },
+    "resultado": {
+      "novas": 1,
+      "jaEstavam": 0,
+      "naCampanha": 1
+    }
+  },
+  "achar.descartar": {
+    "parametros": {
+      "ids": [
+        1
+      ],
+      "descartar": true
+    },
+    "resultado": null
+  },
+  "achar.juntar": {
+    "parametros": {
+      "id": 3
+    },
+    "resultado": null
+  },
+  "achar.separar": {
+    "parametros": {
+      "id": 3
+    },
+    "resultado": null
+  },
+  "achar.apagarBusca": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "achar.salvarPesos": {
+    "parametros": {
+      "pesos": {
+        "semSite": 3,
+        "soRede": 2,
+        "siteRuim": 2,
+        "siteBom": 0,
+        "bemAvaliada": 2,
+        "poucasAvaliacoes": 0,
+        "malAvaliada": -1,
+        "anuncia": 1,
+        "recente": 2,
+        "antiga": 0,
+        "celular": 2,
+        "fixo": 2,
+        "email": 2
+      }
+    },
+    "resultado": null
+  },
+  "achar.previaDaNota": {
+    "parametros": {
+      "busca": 1,
+      "pesos": {
+        "semSite": 3,
+        "soRede": 2,
+        "siteRuim": 2,
+        "siteBom": 0,
+        "bemAvaliada": 2,
+        "poucasAvaliacoes": 0,
+        "malAvaliada": -1,
+        "anuncia": 1,
+        "recente": 2,
+        "antiga": 0,
+        "celular": 2,
+        "fixo": 2,
+        "email": 2
+      }
+    },
+    "resultado": [
+      {
+        "id": 1,
+        "nome": "Clínica Sorriso",
+        "nota": 86,
+        "motivos": [
+          {
+            "texto": "O site do perfil não abre",
+            "pontos": 45
+          }
+        ],
+        "antes": 1
+      }
+    ]
+  },
+  "achar.abrirLink": {
+    "parametros": {
+      "id": 1,
+      "qual": "maps"
+    },
+    "resultado": null
+  },
+  "resposta.gerar": {
+    "parametros": {
+      "id": 50,
+      "respostas": [
+        {
+          "pergunta": "Quer dar desconto?",
+          "resposta": "Não, mas parcelo em 3 vezes",
+          "guardar": false
+        }
+      ]
+    },
+    "resultado": {
+      "texto": "O site sai a partir de R$ 1.500. Sobre a loja, vou confirmar e já te falo.",
+      "fatos": [
+        {
+          "texto": "O perfil da empresa no Google não mostra site",
+          "fonte": "Google, 20/12/2026"
+        }
+      ],
+      "duvidas": [
+        {
+          "pergunta": "Você faz loja virtual?",
+          "decisao": false
+        }
+      ],
+      "parar": false,
+      "decisoes": [
+        {
+          "pergunta": "Quer dar desconto?",
+          "resposta": "Não, mas parcelo em 3 vezes"
+        }
+      ],
+      "material": null,
+      "original": null
+    }
+  },
+  "resposta.escrever": {
+    "parametros": {
+      "id": 50,
+      "texto": "O site sai a partir de R$ 1.500."
+    },
+    "resultado": null
+  },
+  "resposta.abrir": {
+    "parametros": {
+      "id": 50,
+      "texto": "O site sai a partir de R$ 1.500."
+    },
+    "resultado": null
+  },
+  "resposta.enviar": {
+    "parametros": {
+      "id": 50,
+      "texto": "O site sai a partir de R$ 1.500.",
+      "arquivo": {
+        "nome": "portfolio.pdf",
+        "tipo": "application/pdf",
+        "dados": "JVBERi0=",
+        "miniatura": null
+      },
+      "materialId": null
+    },
+    "resultado": null
+  },
+  "resposta.conferir": {
+    "parametros": {
+      "id": 1,
+      "saiu": true
+    },
+    "resultado": null
+  },
+  "numero.resolver": {
+    "parametros": {
+      "id": 1,
+      "empresaId": 1
+    },
+    "resultado": null
+  },
+  "material.listar": {
+    "parametros": {},
+    "resultado": [
+      {
+        "id": 1,
+        "titulo": "Portfólio",
+        "quando": "Quando pedirem exemplos de trabalhos",
+        "texto": "",
+        "arquivo": {
+          "nome": "portfolio.pdf",
+          "foto": false,
+          "tamanho": 2400000,
+          "miniatura": null,
+          "recebido": null
+        }
+      },
+      {
+        "id": 2,
+        "titulo": "Site de exemplo",
+        "quando": "Quando quiserem ver um site pronto",
+        "texto": "https://exemplo.com.br",
+        "arquivo": null
+      }
+    ]
+  },
+  "material.salvar": {
+    "parametros": {
+      "id": null,
+      "material": {
+        "titulo": "Portfólio",
+        "quando": "Quando pedirem exemplos de trabalhos",
+        "texto": "",
+        "arquivo": {
+          "nome": "portfolio.pdf",
+          "tipo": "application/pdf",
+          "dados": "JVBERi0=",
+          "miniatura": null
+        }
+      }
+    },
+    "resultado": null
+  },
+  "material.mostrar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "material.apagar": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "assistente.abrir": {
+    "parametros": {},
+    "resultado": {
+      "mensagens": [
+        {
+          "id": 1,
+          "quem": "voce",
+          "texto": "O site da Pão Bom ficou em 1.800",
+          "falhou": false,
+          "em": "2026-12-23T14:00:00Z",
+          "propostas": []
+        },
+        {
+          "id": 2,
+          "quem": "ia",
+          "texto": "Deixei o novo valor de [Pão Bom](empresa:1) para você **aprovar**.",
+          "falhou": false,
+          "em": "2026-12-23T14:00:05Z",
+          "propostas": [
+            {
+              "id": 1,
+              "cartao": {
+                "titulo": "Mudar o negócio de Pão Bom",
+                "mudancas": [
+                  {
+                    "nome": "Valor",
+                    "antes": "R$ 1.500",
+                    "depois": "R$ 1.800"
+                  }
+                ],
+                "lista": [],
+                "aviso": null
+              },
+              "estado": "pendente",
+              "resultado": null
+            }
+          ]
+        }
+      ],
+      "agora": {
+        "respondendo": false,
+        "texto": "",
+        "passo": null
+      }
+    }
+  },
+  "assistente.dizer": {
+    "parametros": {
+      "texto": "O que faço agora?",
+      "tela": "Hoje",
+      "empresaId": 1
+    },
+    "resultado": null
+  },
+  "assistente.parar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "assistente.limpar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "assistente.decidir": {
+    "parametros": {
+      "id": 1,
+      "aprovar": true
+    },
+    "resultado": {
+      "id": 1,
+      "cartao": {
+        "titulo": "Mudar o negócio de Pão Bom",
+        "mudancas": [
+          {
+            "nome": "Valor",
+            "antes": "R$ 1.500",
+            "depois": "R$ 1.800"
+          }
+        ],
+        "lista": [],
+        "aviso": null
+      },
+      "estado": "aprovada",
+      "resultado": "negócio id 1"
+    }
+  },
+  "semana.fechar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "consulta.situacao": {
+    "parametros": {},
+    "resultado": {
+      "ligada": false,
+      "endereco": null,
+      "senha": null,
+      "erro": null,
+      "trocada": false,
+      "ultima": null
+    }
+  },
+  "consulta.ligar": {
+    "parametros": {
+      "ligada": true
+    },
+    "resultado": {
+      "ligada": true,
+      "endereco": "http://127.0.0.1:50123/mcp",
+      "senha": "0f1e2d",
+      "erro": null,
+      "trocada": false,
+      "ultima": null
+    }
+  },
+  "consulta.trocar": {
+    "parametros": {},
+    "resultado": {
+      "ligada": true,
+      "endereco": "http://127.0.0.1:50124/mcp",
+      "senha": "a1b2c3",
+      "erro": null,
+      "trocada": false,
+      "ultima": null
+    }
+  },
+  "ia.situacao": {
+    "parametros": {},
+    "resultado": {
+      "via": "claudeCode",
+      "condicao": "pronto",
+      "gasto": {
+        "pedidos": 12,
+        "tokens": 18400
+      },
+      "gastoRespostas": {
+        "pedidos": 3,
+        "tokens": 5200
+      },
+      "gastoAssistente": {
+        "pedidos": 8,
+        "tokens": 41000
+      },
+      "cobrado": 1250000,
+      "chaves": [
+        "deepseek"
+      ]
+    }
+  },
+  "ia.entrar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "ia.abrirPagina": {
+    "parametros": {
+      "via": "codex",
+      "qual": "instalar"
+    },
+    "resultado": null
+  },
+  "ia.guardarChave": {
+    "parametros": {
+      "via": "chave",
+      "chave": "sk-ant-api03-exemplo-de-chave"
+    },
+    "resultado": null
+  },
+  "ia.apagarChave": {
+    "parametros": {
+      "via": "chave"
+    },
+    "resultado": null
+  },
+  "meuNegocio.abrir": {
+    "parametros": {},
+    "resultado": {
+      "pessoa": "Ana",
+      "sobre": "Faço sites para pequenas empresas em Goiânia.",
+      "estilo": "Direto e simpático, sem gíria.",
+      "produtos": [
+        {
+          "nome": "Site de uma página",
+          "descricao": "Com botão do WhatsApp e mapa",
+          "precoCentavos": 150000,
+          "aPartir": true,
+          "prazo": "10 dias úteis",
+          "citar": true
+        }
+      ],
+      "perguntas": [
+        {
+          "pergunta": "Dá nota fiscal?",
+          "resposta": "Sim, em todos os serviços."
+        }
+      ],
+      "exemplos": [
+        "Oi! Vi que vocês atendem no Centro. Posso te mandar uma ideia?"
+      ]
+    }
+  },
+  "meuNegocio.salvar": {
+    "parametros": {
+      "negocio": {
+        "pessoa": "Ana",
+        "sobre": "Faço sites para pequenas empresas em Goiânia.",
+        "estilo": "Direto e simpático, sem gíria.",
+        "produtos": [
+          {
+            "nome": "Site de uma página",
+            "descricao": "Com botão do WhatsApp e mapa",
+            "precoCentavos": 150000,
+            "aPartir": true,
+            "prazo": "10 dias úteis",
+            "citar": true
+          }
+        ],
+        "perguntas": [
+          {
+            "pergunta": "Dá nota fiscal?",
+            "resposta": "Sim, em todos os serviços."
+          }
+        ],
+        "exemplos": [
+          "Oi! Vi que vocês atendem no Centro. Posso te mandar uma ideia?"
+        ]
+      }
+    },
+    "resultado": null
+  },
+  "meuNegocio.guardarExemplo": {
+    "parametros": {
+      "texto": "Oi! Posso te mandar uma ideia?"
+    },
+    "resultado": null
+  },
+  "teste.entrar": {
+    "parametros": {
+      "numero": "(11) 95555-4444"
+    },
+    "resultado": null
+  },
+  "teste.sair": {
+    "parametros": {},
+    "resultado": null
+  },
+  "audio.ouvir": {
+    "parametros": {
+      "id": 50
+    },
+    "resultado": "data:audio/ogg;base64,T2dnUw=="
+  },
+  "audio.juntar": {
+    "parametros": {
+      "empresaId": 1,
+      "dados": "T2dnUyBvdXRybw=="
+    },
+    "resultado": null
+  },
+  "audio.tentar": {
+    "parametros": {
+      "id": 50
+    },
+    "resultado": null
+  },
+  "arquivo.ver": {
+    "parametros": {
+      "id": 50
+    },
+    "resultado": "data:image/jpeg;base64,/9j/AA=="
+  },
+  "arquivo.abrir": {
+    "parametros": {
+      "id": 50
+    },
+    "resultado": "Foto.jpg está na pasta Downloads."
+  },
+  "voz.situacao": {
+    "parametros": {},
+    "resultado": {
+      "estado": "pronto",
+      "baixados": 0,
+      "bytes": 527797280,
+      "nosso": false,
+      "erro": null
+    }
+  },
+  "voz.baixar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "voz.parar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "voz.remover": {
+    "parametros": {},
+    "resultado": null
+  },
+  "aparelho.abrir": {
+    "parametros": {},
+    "resultado": {
+      "conexao": "desligado",
+      "qr": null,
+      "numero": null,
+      "aviso": null,
+      "ajustes": {
+        "dias": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "de": "09:00",
+        "ate": "18:00",
+        "intervalo": 5,
+        "porDia": 10,
+        "aprovar": true,
+        "devagarDesde": null
+      },
+      "ligado": false,
+      "travado": null,
+      "agora": null,
+      "alerta": null,
+      "freio": false,
+      "limiteDeHoje": 10,
+      "modo": {
+        "ligado": false,
+        "desde": null,
+        "porConversa": 6,
+        "porDia": 60,
+        "aQualquerHora": false,
+        "campanhas": false,
+        "agora": null,
+        "hoje": 0
+      }
+    }
+  },
+  "aparelho.conectar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "aparelho.desconectar": {
+    "parametros": {},
+    "resultado": null
+  },
+  "aparelho.ajustar": {
+    "parametros": {
+      "ajustes": {
+        "dias": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "de": "09:00",
+        "ate": "18:00",
+        "intervalo": 5,
+        "porDia": 10,
+        "aprovar": true,
+        "devagarDesde": null
+      }
+    },
+    "resultado": null
+  },
+  "aparelho.entendi": {
+    "parametros": {},
+    "resultado": null
+  },
+  "aparelho.ligarEnvio": {
+    "parametros": {
+      "ligar": true
+    },
+    "resultado": null
+  },
+  "aparelho.ligarModo": {
+    "parametros": {
+      "ligar": true
+    },
+    "resultado": null
+  },
+  "aparelho.ajustarModo": {
+    "parametros": {
+      "modo": {
+        "porConversa": 6,
+        "porDia": 60,
+        "aQualquerHora": true,
+        "campanhas": false
+      }
+    },
+    "resultado": null
+  },
+  "conversa.assumir": {
+    "parametros": {
+      "empresaId": 1,
+      "assumir": true
+    },
+    "resultado": null
+  }
+}

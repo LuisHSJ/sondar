@@ -1,0 +1,90 @@
+Sondar
+Copyright (C) 2026 Luis Henrique
+Licença: GNU Affero General Public License v3.0 (veja LICENSE).
+
+Permissão adicional, pela seção 7 da AGPL v3: você pode combinar este programa com as bibliotecas do Microsoft Visual C++, o
+runtime do C da Microsoft e o carregador do Microsoft Edge WebView2, e distribuir o resultado, sem que os termos da AGPL valham
+para essas três partes. Elas seguem os termos da Microsoft. Quem modificar o programa pode manter ou tirar esta permissão.
+
+O instalador leva também LICENCAS-DE-TERCEIROS.txt, com o texto da licença de cada biblioteca que vai dentro do programa,
+e LICENCAS-DO-RUST.html. Quem monta é scripts/licencas.mjs.
+
+Partes deste projeto vêm do Entrelinhas, https://github.com/LuisHSJ/entrelinhas, que por sua vez
+deriva do Resonant Community Edition, https://github.com/tohmsc/resonant-community. Foram adaptadas:
+
+- app/src/instancia.rs (uma janela por vez, pedidos de mostrar e sair)
+- app/assets/app.manifest
+- instalador/meu-crm.iss
+
+Essas partes estão sob a licença MIT, reproduzida abaixo.
+
+Dados incluídos no app:
+
+- app/dados/municipios.txt vem de https://github.com/kelvins/municipios-brasileiros
+  (MIT, Copyright (c) 2016 Kelvin S. do Prado), com o mesmo texto de licença abaixo.
+- app/dados/cnaes.txt vem da API de CNAE do IBGE, https://servicodados.ibge.gov.br
+
+A letra do app é a Geist, https://github.com/vercel/geist-font, incluída pelo pacote @fontsource-variable/geist
+(SIL Open Font License 1.1). O texto da licença está em interface/public/LICENCA-GEIST.txt e vai junto com o app.
+
+A forma de consultar o Google Maps em app/src/fontes/maps.rs foi escrita do zero a partir da ideia do modo rápido de
+https://github.com/gosom/google-maps-scraper (MIT, Copyright (c) 2023 Georgios Komninos).
+
+O leitor em app/src/canais/leitor.js foi escrito do zero. O mapa da página do WhatsApp Web veio da documentação de
+https://github.com/wanderindev/ai-care-companion, a ideia de juntar vários sinais para saber quem mandou veio de
+https://github.com/EkoSight/Jira, e a de receber as notificações pelo WebView2, de https://github.com/karem505/whatRust (MIT).
+
+Algumas ideias vieram do Garimpo, https://github.com/matheusmongarde/garimpo, e foram escritas do zero, sem código copiado: parar o envio
+quando quase ninguém responde, começar com poucas mensagens em um número novo, mostrar a mensagem entregue e lida, avisar da ligação
+perdida e da mensagem que não abriu, aprender com a resposta que a pessoa corrigiu, e limitar por dia as respostas
+automáticas da IA, passando a conversa para a pessoa quando ela não sabe.
+
+A forma de chamar o Claude Code em app/src/ia/claude.rs, sem ferramentas e fora da pasta do projeto, foi escrita de novo
+a partir da ideia usada no Entrelinhas. Também veio dele a ideia de devolver à área de transferência tudo que estava copiado
+(app/src/ui/atalho.rs).
+
+Os pedidos pela chave de API usam a biblioteca oficial da Anthropic, https://github.com/anthropics/anthropic-sdk-rust (Apache 2.0), como dependência, sem código
+copiado para cá.
+
+A conexão com o WhatsApp por QR code usa a biblioteca https://github.com/oxidezap/whatsapp-rust (MIT), como dependência,
+sem código copiado para cá.
+
+O que passa os áudios para texto é o transcribe.cpp 0.6.0, https://github.com/handy-computer/transcribe.cpp (MIT), que vai junto com o
+app na pasta voz, com as licenças dele. A forma de chamá-lo, em app/src/voz/motor.rs, e o script scripts/voz.ps1 foram adaptados do
+Entrelinhas. Na mesma pasta vão as bibliotecas do Microsoft Visual C++, distribuídas nos termos da Microsoft.
+O modelo é o Cohere Transcribe 2 Nano (Apache 2.0), https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf. Ele não vai
+no instalador: o app baixa quando a pessoa pede.
+O áudio é aberto com as bibliotecas symphonia (MPL 2.0) e opus-decoder, um porte do Opus (BSD), como dependências, sem código copiado para cá.
+
+Ideias, sem código copiado, do Astryx, https://github.com/meta/astryx (MIT): sugestões que não dependem de acento, avisos que se empilham e
+esperam a pessoa voltar, botão apagado que diz o motivo, busca que leva a qualquer lugar e colunas que ordenam a lista.
+
+As ruas do mapa vêm do OpenFreeMap, https://openfreemap.org, no formato do OpenMapTiles, https://openmaptiles.org (© OpenMapTiles). Os dados
+são do OpenStreetMap, https://www.openstreetmap.org/copyright (© colaboradores do OpenStreetMap, licença ODbL). O app baixa o que a pessoa
+vê; nada disso vai no instalador.
+
+A posição de cada CEP é calculada a partir do Cadastro Nacional de Endereços para Fins Estatísticos do Censo Demográfico 2022, do IBGE,
+https://www.ibge.gov.br. O app baixa os endereços da cidade quando a pessoa pede, e guarda só o meio de cada CEP.
+
+MIT License
+
+Copyright (c) 2026 Resonance Technologies
+Copyright (c) 2026 Luis Henrique
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

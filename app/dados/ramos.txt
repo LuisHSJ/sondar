@@ -1,0 +1,60 @@
+Academias|academia|9313100|musculação crossfit
+Advogados|escritório de advocacia|6911701|advocacia
+Agências de viagens|agência de viagens|7911200|turismo
+Ar-condicionado|instalação de ar condicionado|4322302|refrigeração climatização
+Arquitetos|escritório de arquitetura|7111100|arquitetura
+Assistência técnica de celular|assistência técnica celular|9512600|conserto celular
+Assistência técnica de computador|assistência técnica computador|9511800|informática conserto
+Autoescolas|autoescola|8599601|cfc
+Autopeças|auto peças|4530703|peças
+Barbearias|barbearia|9602501|barbeiro|salões de beleza e manicures
+Bares|bar|5611204,5611205|boteco
+Buffets e festas|buffet para festas|5620102,8230001|eventos casamento|organizadoras de feiras e congressos
+Clínicas médicas|clínica médica|8630501,8630502,8630503|médico consultório
+Clínicas odontológicas|clínica odontológica|8630504|dentista odontologia
+Clínicas veterinárias|clínica veterinária|7500100|veterinário
+Confeitarias|confeitaria|4721104|doceria bolos doces
+Construtoras|construtora|4120400|construção obras
+Contabilidade|escritório de contabilidade|6920601|contador
+Corretoras de seguros|corretora de seguros|6622300|seguros
+Dedetizadoras|dedetizadora|8122200|pragas
+Eletricistas|eletricista|4321500|elétrica
+Encanadores|encanador|4322301|hidráulica
+Engenharia|empresa de engenharia|7112000|engenheiro
+Escolas de idiomas|escola de idiomas|8593700|inglês
+Escolas infantis|escola infantil|8511200,8512100|creche berçário
+Estética|clínica de estética|9602502|depilação
+Farmácias|farmácia|4771701,4771702|drogaria manipulação
+Fisioterapia|clínica de fisioterapia|8650004|fisioterapeuta
+Floriculturas|floricultura|4789002|flores
+Fotógrafos|fotógrafo|7420001|fotografia
+Funilarias|funilaria e pintura|4520002|lanternagem
+Gráficas|gráfica|1813001,1813099|impressão
+Hotéis e pousadas|hotel|5510801,5590699|pousada
+Imobiliárias|imobiliária|6821801,6821802|corretor imóveis
+Joalherias|joalheria|4783101|joias
+Laboratórios|laboratório de análises clínicas|8640202|exames
+Lanchonetes|lanchonete|5611203|lanches hamburgueria açaí
+Lava-jatos|lava jato|4520005|lavagem carro
+Lavanderias|lavanderia|9601701|roupas
+Limpeza|empresa de limpeza|8121400|faxina
+Lojas de calçados|loja de calçados|4782201|sapatos
+Lojas de móveis|loja de móveis|4754701|sofás
+Lojas de roupas|loja de roupas|4781400|moda boutique
+Marcenarias|marcenaria|3101200|móveis planejados
+Materiais de construção|materiais de construção|4744099|depósito
+Mercados|supermercado|4711302,4712100|mercearia
+Nutricionistas|nutricionista|8650002|nutrição
+Oficinas mecânicas|oficina mecânica|4520001|mecânico carro
+Óticas|ótica|4774100|óculos
+Padarias|padaria|1091102,4721102|panificadora
+Pet shops|pet shop|4789004,9609208|banho e tosa
+Pintores|pintor de casas|4330404|pintura
+Pizzarias|pizzaria|5611201|pizza|todos os restaurantes
+Psicólogos|psicólogo|8650003|psicologia
+Restaurantes|restaurante|5611201|comida|pizzarias
+Salões de beleza|salão de beleza|9602501|cabeleireiro manicure|barbearias
+Serralherias|serralheria|2542000|portões
+Tatuagem|estúdio de tatuagem|9609206|tattoo piercing
+Transportadoras|transportadora|4930201,4930202|frete mudança
+Vidraçarias|vidraçaria|4743100|vidros

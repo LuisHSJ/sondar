@@ -1,0 +1,82 @@
+{
+ "data": [
+  {
+   "uf": "GO",
+   "municipio": "GOIANIA",
+   "cnae_fiscal": 8630504,
+   "codigo_municipio_ibge": 5208707,
+   "email": null,
+   "opcao_pelo_mei": false,
+   "porte": "MICRO EMPRESA",
+   "ddd_telefone_2": "6299990000",
+   "cnpj": "11222333000181",
+   "razao_social": "CLINICA EXEMPLO LTDA",
+   "nome_fantasia": "CLÍNICA EXEMPLO",
+   "situacao_cadastral": 2,
+   "descricao_situacao_cadastral": "ATIVA",
+   "data_inicio_atividade": "2026-11-20",
+   "descricao_tipo_de_logradouro": "AVENIDA",
+   "logradouro": "DAS  FLORES",
+   "numero": "182",
+   "complemento": "SALA 5",
+   "bairro": "SETOR SUL",
+   "cep": "74371002",
+   "ddd_telefone_1": "6230920000",
+   "qsa": [
+    {
+     "nome_socio": "BETO SOUZA",
+     "qualificacao_socio": "Sócio"
+    },
+    {
+     "nome_socio": "ANA DE LIMA",
+     "qualificacao_socio": "Sócio-Administrador"
+    }
+   ]
+  },
+  {
+   "uf": "GO",
+   "municipio": "GOIANIA",
+   "cnae_fiscal": 8630504,
+   "codigo_municipio_ibge": 5208707,
+   "email": null,
+   "opcao_pelo_mei": true,
+   "porte": "MICRO EMPRESA",
+   "ddd_telefone_2": "",
+   "cnpj": "22333444000181",
+   "razao_social": "22.333.444 CARLA DIAS",
+   "nome_fantasia": "",
+   "situacao_cadastral": 2,
+   "descricao_situacao_cadastral": "ATIVA",
+   "data_inicio_atividade": "2019-08-08",
+   "descricao_tipo_de_logradouro": "RUA",
+   "logradouro": "1",
+   "numero": "10",
+   "complemento": "",
+   "bairro": "CENTRO",
+   "cep": 74000001,
+   "ddd_telefone_1": "0623330000",
+   "qsa": []
+  },
+  {
+   "uf": "GO",
+   "municipio": "GOIANIA",
+   "cnae_fiscal": 8630504,
+   "codigo_municipio_ibge": 5208707,
+   "email": null,
+   "opcao_pelo_mei": false,
+   "porte": "MICRO EMPRESA",
+   "ddd_telefone_2": "",
+   "cnpj": "33344455000183",
+   "razao_social": "FECHADA LTDA",
+   "nome_fantasia": "",
+   "situacao_cadastral": 8,
+   "descricao_situacao_cadastral": "BAIXADA",
+   "data_inicio_atividade": "1999-08-04",
+   "qsa": null,
+   "logradouro": "2",
+   "cep": "",
+   "ddd_telefone_1": ""
+  }
+ ],
+ "cursor": "1.abc"
+}
