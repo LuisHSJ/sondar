@@ -11,7 +11,7 @@
 Prospecção e CRM para Windows, para quem vende por conta própria, com os dados no seu computador.
 
 [![Testes](https://github.com/LuisHSJ/sondar/actions/workflows/testes.yml/badge.svg)](https://github.com/LuisHSJ/sondar/actions/workflows/testes.yml)
-[![Licença: AGPL-3.0](https://img.shields.io/badge/licença-AGPL--3.0-1E1E1E)](LICENSE)
+[![Licença: MIT](https://img.shields.io/badge/licença-MIT-1E1E1E)](LICENSE)
 ![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20e%2011-1E1E1E)
 
 [Instalar](#instalar) · [O que ele faz](#o-que-ele-faz) · [WhatsApp](#whatsapp-leia-antes-de-conectar) · [Privacidade](#privacidade) · [Compilar](#compilar) · [Contribuir](CONTRIBUTING.md)
@@ -208,7 +208,7 @@ Partes do Sondar vêm do [Entrelinhas](https://github.com/LuisHSJ/entrelinhas), 
 [Minha Receita](https://minhareceita.org), o mapa é do [OpenFreeMap](https://openfreemap.org) com dados do
 [OpenStreetMap](https://www.openstreetmap.org/copyright), e a lista completa está em [NOTICE](NOTICE).
 
-O código está sob a licença [AGPL-3.0](LICENSE), com uma permissão adicional para as partes da Microsoft que vão junto. O app não tem
+O código está sob a licença [MIT](LICENSE): você pode usar, mudar e vender, desde que mantenha o aviso de autoria. O app não tem
 ligação com o WhatsApp, o Google, a Receita Federal nem com as empresas de IA.
 
 <p align="center"><sub>Sondar · Saiba com quem falar.</sub></p>

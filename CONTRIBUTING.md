@@ -20,7 +20,7 @@ Antes de uma mudança grande, abra uma issue contando o problema. Correções pe
 - O que passa entre o programa e a interface está em `contrato/ponte.json`, e os dois lados são testados contra ele.
 - As migrações do banco que já saíram em uma versão não mudam. Crie outra.
 - Só empresas, telefones e conversas inventados nos testes, nas issues e nas telas.
-- Ideias de outros projetos entram reescritas, com o crédito em `NOTICE`. Se uma biblioteca nova não trouxer o texto da
-  licença, `scripts/licencas.mjs` avisa.
+- Ideias de outros projetos entram reescritas, com o crédito em `NOTICE`.
+- Biblioteca sob GPL ou AGPL não entra. `scripts/licencas.mjs` para se achar uma, ou se faltar o texto de alguma licença.
 
-O que você enviar fica sob a mesma licença do projeto, a AGPL-3.0, com a permissão adicional que está em `NOTICE`.
+O que você enviar fica sob a mesma licença do projeto, a MIT.

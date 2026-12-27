@@ -1,4 +1,4 @@
-// Junta em um arquivo o texto das licenças de tudo que vai dentro do instalador. Para se faltar algum.
+// Junta em um arquivo o texto das licenças de tudo que vai dentro do instalador. Para se faltar algum ou se houver GPL.
 // Uso: node scripts/licencas.mjs <pasta de saída>
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -54,6 +54,13 @@ function daInterface() {
 const todos = [...doRust(), ...daInterface()];
 // O decodificador de áudio é um porte do Opus, e a licença dele pede o aviso.
 todos.push({ nome: "Opus", versao: "", licenca: "BSD-3-Clause", onde: "https://opus-codec.org", textos: guardado("opus") });
+
+// O Sondar é MIT: uma biblioteca só sob GPL ou AGPL mudaria a licença do que é distribuído.
+const fechadas = todos.filter((p) => /GPL/i.test(p.licenca) && !/ OR |\//i.test(p.licenca));
+if (fechadas.length > 0) {
+  console.error(`Não cabem em um projeto MIT:\n${fechadas.map((p) => `${p.nome} ${p.versao} · ${p.licenca}`).join("\n")}`);
+  process.exit(1);
+}
 
 const faltam = todos.filter((p) => p.textos.length === 0);
 if (faltam.length > 0) {

@@ -1,10 +1,9 @@
 Sondar
 Copyright (C) 2026 Luis Henrique
-Licença: GNU Affero General Public License v3.0 (veja LICENSE).
+Licença: MIT (veja LICENSE). Até a versão 0.22.0, o projeto saiu sob a GNU Affero General Public License v3.0.
 
-Permissão adicional, pela seção 7 da AGPL v3: você pode combinar este programa com as bibliotecas do Microsoft Visual C++, o
-runtime do C da Microsoft e o carregador do Microsoft Edge WebView2, e distribuir o resultado, sem que os termos da AGPL valham
-para essas três partes. Elas seguem os termos da Microsoft. Quem modificar o programa pode manter ou tirar esta permissão.
+As bibliotecas do Microsoft Visual C++, o runtime do C da Microsoft e o carregador do Microsoft Edge WebView2, que vão junto,
+seguem os termos da Microsoft.
 
 O instalador leva também LICENCAS-DE-TERCEIROS.txt, com o texto da licença de cada biblioteca que vai dentro do programa,
 e LICENCAS-DO-RUST.html. Quem monta é scripts/licencas.mjs.

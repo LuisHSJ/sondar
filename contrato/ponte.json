@@ -3,7 +3,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "0.22.0",
+      "versao": "1.0.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -131,7 +131,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "0.22.0",
+      "versao": "1.0.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",

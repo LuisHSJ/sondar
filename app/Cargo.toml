@@ -1,8 +1,8 @@
 [package]
 name = "meu-crm"
-version = "0.22.0"
+version = "1.0.0"
 edition = "2024"
-license = "AGPL-3.0-only"
+license = "MIT"
 publish = false
 description = "CRM local para Windows"
 
