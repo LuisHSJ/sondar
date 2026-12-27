@@ -144,8 +144,6 @@ O que cada serviço recebe, de onde vêm as empresas e como apagar tudo está em
 
 ## Instalar
 
-**Ainda não há versão para baixar.** Quando houver, vai ser assim:
-
 1. Baixe o instalador na página de [Releases](https://github.com/LuisHSJ/sondar/releases).
 2. Abra o arquivo. O programa não tem assinatura digital, então o Windows pode mostrar um aviso: confira se o SHA-256 é o publicado
    junto e, se for, escolha **Mais informações › Executar assim mesmo**.
@@ -163,6 +161,8 @@ Se o Controle Inteligente de Aplicativos do Windows bloquear o app, não desligu
 - O Google não autoriza a consulta direta ao Maps e pode recusar. Quando isso acontece, a busca segue só com a Receita.
 - O WhatsApp pode mudar e o envio pelo app parar até sair uma correção. Enviar você mesmo continua funcionando.
 - A IA erra. Leia antes de enviar, ou confira depois o que ela respondeu sozinha.
+- OpenAI, Gemini, DeepSeek e o plano do ChatGPT ainda não foram testados com contas de verdade. O plano do Claude foi.
+- O app não avisa quando sai versão nova. Para atualizar, instale por cima: os dados continuam.
 
 ## Compilar
 
