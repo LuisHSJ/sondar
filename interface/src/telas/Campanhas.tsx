@@ -1,7 +1,7 @@
 import { Fragment, useContext, useDeferredValue, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Abas, andarNaLista, Atencao, Campo, Erro, Falha, Formulario, MarcarTodas, Menu, useVizinhas, type Vizinhas } from "../componentes";
 import { Avisar, mensagemDe, useDados, useNaoSalvo, useTentar } from "../dados";
-import { dia, diaLocal, plural, telefone } from "../formato";
+import { daquiQuanto, dia, diaLocal, plural, telefone } from "../formato";
 import { IconeApagar, IconeAviso, IconeCerto, IconeMais, IconeMenos, IconePontos, IconeRelogio, IconeSaiu, IconeVoltar } from "../Icones";
 import { MELHORES } from "./Achar";
 import { AVISO_SOZINHO, saiSozinho, useDepoisDeAdicionar } from "./Aparelho";
@@ -113,12 +113,18 @@ function Detalhe({ campanha: c, parte, mudarParte, aparelho, verMensagens, abrir
   const [texto, setTexto] = useState("");
   const [mostrar, setMostrar] = useState<(typeof MOSTRAR)[number]["id"]>("todas");
   const tentar = useTentar();
+  const avisar = useContext(Avisar);
   const { recarregar } = empresas;
   const fechada = aberta === null;
   const tudo = async () => { await Promise.all([mudou(), recarregar()]); };
   useEffect(() => {
     void recarregar();
   }, [versao, fechada, recarregar]);
+  const devolver = (e: NaCampanha) => void tentar(() => pedir("fila.desfazer", { id: e.id })).then(tudo);
+  const tirar = async (e: NaCampanha) => {
+    if (await tentar(() => pedir("fila.pular", { id: e.id }))) avisar({ texto: `${e.empresa} saiu da campanha.`, desfazer: () => devolver(e) });
+    await tudo();
+  };
 
   const vale = MOSTRAR.find((m) => m.id === mostrar)!.vale;
   const procura = simples(texto.trim());
@@ -161,7 +167,7 @@ function Detalhe({ campanha: c, parte, mudarParte, aparelho, verMensagens, abrir
           )}
           {lista && lista.length > 0 && (
             <table className="tabela">
-              <thead><tr><th scope="col" style={{ width: "40%" }}>Empresa</th><th scope="col">Andamento</th><th scope="col" style={{ width: 110 }}>Dia</th></tr></thead>
+              <thead><tr><th scope="col" style={{ width: "40%" }}>Empresa</th><th scope="col">Andamento</th><th scope="col" style={{ width: 110 }}>Dia</th><th scope="col" style={{ width: 104 }}><span className="so-leitor">Ação</span></th></tr></thead>
               <tbody onKeyDown={(e) => andarNaLista(e, aoLado && aberta !== null)}>
                 {lista.map((e) => (
                   <tr key={e.id} className={e.empresaId === aberta ? "aqui" : undefined}>
@@ -172,7 +178,11 @@ function Detalhe({ campanha: c, parte, mudarParte, aparelho, verMensagens, abrir
                       </div>
                     </th>
                     <td className="cortar fraco">{andamento(e)}</td>
-                    <td><div className="cortar inicial">{diaDe(e)}</div></td>
+                    <td><div className="cortar inicial" title={vaiSair(e) ? dia(e.dia) : undefined}>{diaDe(e, c.pausada)}</div></td>
+                    <td className="ao-passar">
+                      {vaiSair(e) && <button type="button" className="link" aria-label={`Tirar ${e.empresa} da campanha`} onClick={() => void tirar(e)}>Tirar</button>}
+                      {e.estado === "pulado" && <button type="button" className="link" aria-label={`Pôr ${e.empresa} de volta na campanha`} onClick={() => devolver(e)}>Pôr de volta</button>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -342,9 +352,12 @@ function andamento(e: NaCampanha): string {
   }
 }
 
-function diaDe(e: NaCampanha): string {
+const vaiSair = (e: NaCampanha) => e.estado === "rascunho";
+
+function diaDe(e: NaCampanha, pausada = false): string {
   if (e.estado === "enviado") return e.enviadoEm ? dia(diaLocal(new Date(e.enviadoEm))) : "";
-  return e.estado === "rascunho" || e.estado === "aberto" ? dia(e.dia) : "";
+  if (vaiSair(e)) return pausada ? "pausada" : daquiQuanto(e.dia);
+  return e.estado === "aberto" ? dia(e.dia) : "";
 }
 
 // ---------------------------------------------------------------- escrever a campanha

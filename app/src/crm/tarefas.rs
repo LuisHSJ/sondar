@@ -15,6 +15,8 @@ pub struct Tarefa {
     pub titulo: String,
     pub dia: String,
     pub hora: Option<String>,
+    /// Criada por uma regra do funil.
+    pub por_regra: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -29,12 +31,12 @@ pub struct Hoje {
     pub parados: Vec<Negocio>,
 }
 
-const COLUNAS: &str = "SELECT t.id, t.empresa_id, e.nome, t.titulo, t.dia, t.hora
+const COLUNAS: &str = "SELECT t.id, t.empresa_id, e.nome, t.titulo, t.dia, t.hora, t.por_regra
     FROM tarefas t LEFT JOIN empresas e ON e.id = t.empresa_id WHERE t.concluida_em IS NULL";
 const ORDEM: &str = "ORDER BY t.dia, t.hora IS NULL, t.hora, t.id";
 
 fn ler(l: &Row<'_>) -> rusqlite::Result<Tarefa> {
-    Ok(Tarefa { id: l.get(0)?, empresa_id: l.get(1)?, empresa: l.get(2)?, titulo: l.get(3)?, dia: l.get(4)?, hora: l.get(5)? })
+    Ok(Tarefa { id: l.get(0)?, empresa_id: l.get(1)?, empresa: l.get(2)?, titulo: l.get(3)?, dia: l.get(4)?, hora: l.get(5)?, por_regra: l.get(6)? })
 }
 
 pub fn pendentes_da_empresa(c: &Connection, empresa: i64) -> Result<Vec<Tarefa>> {
@@ -90,11 +92,12 @@ pub struct Apagada {
     hora: Option<String>,
     criada_em: String,
     concluida_em: Option<String>,
+    por_regra: bool,
 }
 
 pub fn apagar(c: &Connection, id: i64) -> Result<Apagada> {
-    c.query_row("DELETE FROM tarefas WHERE id = ?1 RETURNING empresa_id, titulo, dia, hora, criada_em, concluida_em", [id], |l| {
-        Ok(Apagada { empresa_id: l.get(0)?, titulo: l.get(1)?, dia: l.get(2)?, hora: l.get(3)?, criada_em: l.get(4)?, concluida_em: l.get(5)? })
+    c.query_row("DELETE FROM tarefas WHERE id = ?1 RETURNING empresa_id, titulo, dia, hora, criada_em, concluida_em, por_regra", [id], |l| {
+        Ok(Apagada { empresa_id: l.get(0)?, titulo: l.get(1)?, dia: l.get(2)?, hora: l.get(3)?, criada_em: l.get(4)?, concluida_em: l.get(5)?, por_regra: l.get(6)? })
     })
     .optional()?
     .context("a tarefa não existe mais. Atualize a tela")
@@ -103,8 +106,8 @@ pub fn apagar(c: &Connection, id: i64) -> Result<Apagada> {
 /// Desfaz o apagar. A data de criação é a de antes: por ela o app sabe se a tarefa veio depois da última conversa.
 pub fn voltar(c: &Connection, t: &Apagada) -> Result<()> {
     c.execute(
-        "INSERT INTO tarefas (empresa_id, titulo, dia, hora, criada_em, concluida_em) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![t.empresa_id, t.titulo, t.dia, t.hora, t.criada_em, t.concluida_em],
+        "INSERT INTO tarefas (empresa_id, titulo, dia, hora, criada_em, concluida_em, por_regra) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![t.empresa_id, t.titulo, t.dia, t.hora, t.criada_em, t.concluida_em, t.por_regra],
     )?;
     Ok(())
 }

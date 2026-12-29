@@ -117,6 +117,8 @@ pub struct Preferencias {
     pub aviso_tarefa: AvisoTarefa,
     /// Pergunta ao GitHub, uma vez por dia, se saiu versão nova.
     pub avisar_versao: bool,
+    /// Quanto a pessoa quer vender por mês, em centavos. Zero: sem meta.
+    pub meta_mes: u64,
 }
 
 impl Default for Preferencias {
@@ -145,6 +147,7 @@ impl Default for Preferencias {
             barra_recolhida: false,
             aviso_tarefa: AvisoTarefa::default(),
             avisar_versao: true,
+            meta_mes: 0,
         }
     }
 }

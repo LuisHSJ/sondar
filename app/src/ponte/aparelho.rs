@@ -315,7 +315,7 @@ impl Ponte {
             Some(t) => Some(t.saturating_duration_since(Instant::now())),
             None => self.aparelho.conectado().then_some(CONFERIR),
         };
-        aparelho.into_iter().chain(self.lembretes.acordar_em()).min()
+        aparelho.into_iter().chain(self.lembretes.acordar_em()).chain(self.regras.acordar_em()).min()
     }
 
     /// Registra o que chegou, envia a próxima e avisa das tarefas, se for a hora.
@@ -343,6 +343,9 @@ impl Ponte {
         self.cuidar_dos_audios();
         if let Err(erro) = self.avisar_tarefas(agora) {
             tracing::error!(erro = %format!("{erro:#}"), "as tarefas com hora não foram conferidas");
+        }
+        if let Err(erro) = self.conferir_regras(agora.date()) {
+            tracing::error!(erro = %format!("{erro:#}"), "as regras do funil não foram conferidas");
         }
         if let Err(erro) = self.conferir_versao(chrono::Utc::now().timestamp()) {
             tracing::error!(erro = %format!("{erro:#}"), "a versão nova não foi conferida");

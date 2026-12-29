@@ -59,6 +59,13 @@ export function dia(valor: string, agora = new Date()): string {
   return (a === agora.getFullYear() ? DIA : DIA_ANO).format(new Date(a, m - 1, d));
 }
 
+/** "hoje", "amanhã" ou "em 3 dias". O que já passou sai hoje. */
+export function daquiQuanto(valor: string, agora = new Date()): string {
+  const [a, m, d] = valor.split("-").map(Number) as [number, number, number];
+  const faltam = Math.round((Date.UTC(a, m - 1, d) - Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate())) / 86_400_000);
+  return faltam <= 0 ? "hoje" : faltam === 1 ? "amanhã" : `em ${faltam} dias`;
+}
+
 /** "seg., 28/12", para caber em botão. */
 export function diaCurto(valor: string): string {
   const [a, m, d] = valor.split("-").map(Number) as [number, number, number];

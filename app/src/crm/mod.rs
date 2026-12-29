@@ -25,6 +25,7 @@ pub mod nota;
 pub mod numeros;
 mod particular;
 pub mod recebidos;
+pub mod regras;
 pub mod responder;
 pub mod resultados;
 pub mod resumo;

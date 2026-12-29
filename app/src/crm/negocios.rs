@@ -24,6 +24,8 @@ pub struct Negocio {
     pub proxima_tarefa: Option<String>,
     /// O dia da próxima mensagem de uma campanha que não está pausada.
     pub proxima_mensagem: Option<String>,
+    /// O título da próxima tarefa, se foi uma regra que criou.
+    pub tarefa_da_regra: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -57,10 +59,11 @@ pub struct Funil {
 
 const COLUNAS: &str = "
     SELECT id, empresa_id, empresa, titulo, valor_centavos, etapa_id, situacao, motivo_perda, fechado_em,
-        max(0, CAST(julianday('now') - julianday(ultimo) AS INTEGER)) parado, proxima, mensagem
+        max(0, CAST(julianday('now') - julianday(ultimo) AS INTEGER)) parado, proxima, mensagem, da_regra
     FROM (SELECT n.*, e.nome empresa,
             max(n.etapa_desde, coalesce((SELECT max(em) FROM eventos WHERE empresa_id = n.empresa_id), '')) ultimo,
             (SELECT min(dia) FROM tarefas WHERE empresa_id = n.empresa_id AND concluida_em IS NULL) proxima,
+            (SELECT iif(por_regra, titulo, NULL) FROM tarefas WHERE empresa_id = n.empresa_id AND concluida_em IS NULL ORDER BY dia, hora IS NULL, hora, id LIMIT 1) da_regra,
             (SELECT min(f.dia) FROM fila f JOIN campanhas k ON k.id = f.campanha_id
                 WHERE f.empresa_id = n.empresa_id AND (f.estado = 'aberto' OR f.estado = 'rascunho' AND k.pausada = 0)) mensagem
           FROM negocios n JOIN empresas e ON e.id = n.empresa_id)";
@@ -79,6 +82,7 @@ fn ler(l: &Row<'_>) -> rusqlite::Result<Negocio> {
         parado_ha: l.get(9)?,
         proxima_tarefa: l.get(10)?,
         proxima_mensagem: l.get(11)?,
+        tarefa_da_regra: l.get(12)?,
     })
 }
 

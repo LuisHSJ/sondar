@@ -216,6 +216,74 @@ test("o funil mostra só quem está sem próximo passo", async () => {
   screen.getByRole("button", { name: "Pão Bom" });
 });
 
+test("a regra ligada diz quantas tarefas criou, e desfazer devolve tudo como estava", async () => {
+  const painel = contrato["regras.abrir"].resultado;
+  respostas["regras.abrir"] = { ...painel, agora: { ...painel.agora, parado: ["Oficina Central", "Pão Bom"] } };
+  respostas["regras.salvar"] = { ...painel, criadas: [8, 9] };
+  await ir("Funil");
+  fireEvent.click(await screen.findByRole("button", { name: "Regras" }));
+  const regras = within(await screen.findByRole("complementary", { name: "Regras" }));
+  await regras.findByText("Se ligar, cria tarefa agora para 2 negócios: Oficina Central e Pão Bom.");
+  expect(regras.getAllByRole("switch").map((c) => (c as HTMLInputElement).checked)).toEqual([false, false, false]);
+  fireEvent.click(regras.getByLabelText("Ligar: Negócio parado"));
+  await screen.findByText("2 tarefas criadas pela regra.");
+  const ligada = { ...painel.regras, parado: { ...painel.regras.parado, ligada: true } };
+  clicar("Desfazer");
+  await waitFor(() => expect(enviados("regras.salvar")).toEqual([{ regras: ligada, desfazer: [] }, { regras: painel.regras, desfazer: [8, 9] }]));
+  fireEvent.keyDown(regras.getByRole("heading"), { key: "Escape" });
+  expect(screen.queryByRole("complementary", { name: "Regras" })).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Regras" }));
+});
+
+test("o funil diz quantas regras estão ligadas e qual tarefa veio de uma", async () => {
+  const painel = contrato["regras.abrir"].resultado;
+  const funil = contrato["funil.abrir"].resultado;
+  respostas["regras.abrir"] = { ...painel, temProposta: false, regras: { ...painel.regras, parado: { ligada: true, dias: 20, tarefa: "Visitar" } } };
+  respostas["funil.abrir"] = { ...funil, negocios: [{ ...funil.negocios[0], proximaTarefa: daquiA(0), tarefaDaRegra: "Visitar" }] };
+  await ir("Funil");
+  fireEvent.click(await screen.findByRole("button", { name: "Regras: 1 ligada" }));
+  screen.getByText("Criada por uma regra");
+  expect((screen.getByLabelText("Negócio parado: prazo") as HTMLSelectElement).value).toBe("20");
+  screen.getByText("O seu funil não tem uma etapa com o nome Proposta.");
+  fireEvent.change(screen.getByLabelText("Negócio parado: prazo"), { target: { value: "3" } });
+  await waitFor(() => expect(enviados("regras.salvar")).toMatchObject([{ regras: { parado: { ligada: true, dias: 3, tarefa: "Visitar" } } }]));
+});
+
+test("a meta do mês só aparece para quem define, e apagar o valor tira a linha", async () => {
+  await ir("Resultados");
+  fireEvent.click(await screen.findByRole("button", { name: "Definir meta do mês" }));
+  const campo = () => screen.getByLabelText<HTMLInputElement>("Meta do mês, em reais");
+  const sair = (value: string) => { fireEvent.change(campo(), { target: { value } }); fireEvent.blur(campo()); };
+  sair("10.000");
+  await screen.findByText(/^Faltam/);
+  expect([campo().value, screen.getByRole("region", { name: "Meta do mês" }).textContent]).toEqual(["10.000", expect.stringMatching(/7\.300 vendidos em dezembro\. Faltam R\$\s2\.700\./)]);
+  sair("muito");
+  await screen.findByText("Escreva a meta em reais, como 10.000.");
+  await waitFor(() => expect(campo().value).toBe("10.000"));
+  sair("5000");
+  await screen.findByText("Meta batida.");
+  sair("");
+  await screen.findByRole("button", { name: "Definir meta do mês" });
+  expect(enviados("preferencias.salvar")).toEqual([{ metaMes: 1_000_000 }, { metaMes: 500_000 }, { metaMes: 0 }]);
+});
+
+test("a lista da campanha diz em quanto tempo a mensagem sai, e tirar tem volta", async () => {
+  const uma = contrato["campanha.empresas"].resultado[0]!;
+  respostas["campanha.empresas"] = [
+    { ...uma, dia: daquiA(3) }, { ...uma, id: 2, empresaId: 9, empresa: "Atrasada", dia: daquiA(-2) }, { ...uma, id: 3, empresaId: 10, empresa: "Já saiu", estado: "pulado" },
+  ];
+  await ir("Campanhas");
+  await screen.findByText("em 3 dias");
+  screen.getByText("hoje");
+  clicar("Tirar Clínica Sorriso da campanha");
+  await screen.findByText("Clínica Sorriso saiu da campanha.");
+  clicar("Desfazer");
+  await waitFor(() => expect(enviados("fila.desfazer")).toEqual([{ id: 1 }]));
+  clicar("Pôr Já saiu de volta na campanha");
+  await waitFor(() => expect(enviados("fila.desfazer")).toEqual([{ id: 1 }, { id: 3 }]));
+  expect(enviados("fila.pular")).toEqual([{ id: 1 }]);
+});
+
 test("resultados trocam de período e põem no fim quem tem poucas abordagens", async () => {
   const r = contrato["resultados.abrir"].resultado;
   respostas["resultados.abrir"] = { ...r, ramos: [{ nome: "Poucas", abordadas: 3, responderam: 3 }, ...r.ramos] };

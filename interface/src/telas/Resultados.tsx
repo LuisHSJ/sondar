@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type FocusEvent } from "react";
 import { Escolha, Falha } from "../componentes";
-import { useDados } from "../dados";
-import { data, diaLocal, dinheiro, plural } from "../formato";
+import { useDados, useTentar } from "../dados";
+import { centavos, data, diaLocal, dinheiro, plural } from "../formato";
 import type { Caminho, Grupo, PainelDeResultados } from "../ponte";
 
 const PERIODOS = [
@@ -18,7 +18,14 @@ const ETAPAS: readonly { id: Exclude<keyof Caminho, "vendidoCentavos">; nome: st
 /** Abaixo disto, uma resposta a mais muda muito a conta. O mesmo número está em resultados.rs. */
 const POUCAS = 30;
 
-export function Resultados({ perguntar, verMensagens }: { perguntar: (texto: string) => void; verMensagens: () => void }) {
+export function Resultados({ perguntar, verMensagens, meta, salvarMeta }: {
+  perguntar: (texto: string) => void;
+  verMensagens: () => void;
+  /** Em centavos. Zero: sem meta. */
+  meta: number;
+  salvarMeta: (centavos: number) => Promise<boolean>;
+}) {
+  const [definindo, setDefinindo] = useState(false);
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]["id"]>("30");
   const { dados, erro, recarregar } = useDados("resultados.abrir", { dias: periodo === "tudo" ? null : Number(periodo) });
   // Sem nenhuma mensagem enviada, só há o que mostrar se algum negócio foi perdido.
@@ -28,6 +35,7 @@ export function Resultados({ perguntar, verMensagens }: { perguntar: (texto: str
       <header className="barra topo linha-embaixo funil-topo">
         <h1 id="titulo-resultados">Resultados</h1>
         {dados && !nada && <span className="fraco">{intervalo(dados.de, dados.ate)}</span>}
+        {dados && meta === 0 && !definindo && <button type="button" className="link" onClick={() => setDefinindo(true)}>Definir meta do mês</button>}
         <span className="crescer" />
         {dados && !nada && (
           <>
@@ -38,6 +46,9 @@ export function Resultados({ perguntar, verMensagens }: { perguntar: (texto: str
         )}
       </header>
       {erro && <Falha erro={erro} tentar={recarregar} />}
+      {dados && (meta > 0 || definindo) && (
+        <Meta vendido={dados.vendidoNoMes} mes={dados.ate} meta={meta} salvar={salvarMeta} aoSair={() => setDefinindo(false)} />
+      )}
       {nada && (
         <div className="vazio">
           <h2>Os resultados começam na primeira mensagem</h2>
@@ -62,6 +73,39 @@ const emCada = (parte: number, de: number) => (parte * 3 >= de ? `${Math.min(9, 
 const Faixa = ({ parte, de }: { parte: number; de: number }) => (
   <span className="faixa" aria-hidden="true"><i style={{ width: `${de === 0 ? 0 : (100 * parte) / de}%` }} /></span>
 );
+
+const MES = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
+const semCifrao = (c: number) => (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: c % 100 === 0 ? 0 : 2 });
+
+/** Quanto falta para a meta. Quem apaga o valor fica sem a linha. */
+function Meta({ vendido, mes, meta, salvar, aoSair }: { vendido: number; mes: string; meta: number; salvar: (centavos: number) => Promise<boolean>; aoSair: () => void }) {
+  const [digitado, setDigitado] = useState<string | null>(null);
+  const tentar = useTentar();
+  const sair = async (e: FocusEvent<HTMLInputElement>) => {
+    const novo = centavos(e.target.value);
+    if (novo === undefined) await tentar(() => Promise.reject(new Error("Escreva a meta em reais, como 10.000.")));
+    else if ((novo ?? 0) !== meta) await salvar(novo ?? 0);
+    // Valor inválido: o app explica, e o campo volta ao que vale.
+    setDigitado(null);
+    aoSair();
+  };
+  const nome = MES.format(new Date(mes));
+  return (
+    <section className="meta" aria-label="Meta do mês">
+      <p>
+        <span className="forte">{vendido > 0 ? `${dinheiro(vendido)} vendidos em ${nome}.` : `Nada vendido em ${nome} ainda.`}</span>
+        {meta > 0 && <span className="fraco"> {vendido >= meta ? "Meta batida." : `Faltam ${dinheiro(meta - vendido)}.`}</span>}
+      </p>
+      <label>
+        Meta: R$
+        <input className="campo" inputMode="decimal" aria-label="Meta do mês, em reais" maxLength={15} autoFocus={meta === 0}
+          value={digitado ?? (meta > 0 ? semCifrao(meta) : "")} onChange={(e) => setDigitado(e.target.value)}
+          onBlur={(e) => void sair(e)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
+      </label>
+      {meta > 0 && <Faixa parte={Math.min(vendido, meta)} de={meta} />}
+    </section>
+  );
+}
 
 function Numeros({ d }: { d: PainelDeResultados }) {
   const [por, setPor] = useState<(typeof POR)[number]["id"]>("ramos");

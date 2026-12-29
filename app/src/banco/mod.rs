@@ -27,7 +27,7 @@ const MIGRACOES: &[&str] = &[include_str!("migracoes/0001_base.sql"), include_st
     include_str!("migracoes/0012_materiais.sql"), include_str!("migracoes/0013_recebidos.sql"),
     include_str!("migracoes/0014_correcoes.sql"), include_str!("migracoes/0015_mapa.sql"),
     include_str!("migracoes/0016_ceps.sql"), include_str!("migracoes/0017_ganho.sql"), include_str!("migracoes/0018_garimpo.sql"),
-    include_str!("migracoes/0019_sozinho.sql")];
+    include_str!("migracoes/0019_sozinho.sql"), include_str!("migracoes/0021_regras.sql")];
 
 pub struct Banco {
     conexao: Connection,

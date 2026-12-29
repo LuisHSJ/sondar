@@ -50,6 +50,8 @@ export interface Preferencias {
   avisoTarefa: AvisoTarefa;
   /** Pergunta ao GitHub, uma vez por dia, se saiu versão nova. */
   avisarVersao: boolean;
+  /** Quanto a pessoa quer vender por mês, em centavos. Zero: sem meta. */
+  metaMes: number;
 }
 
 /** `modeloEscrito`: o modelo da IA escolhida, pelo nome. Vazio: o app escolhe. */
@@ -107,6 +109,8 @@ export interface PainelDeResultados {
   perdidos: number;
   motivos: { motivo: string | null; vezes: number }[];
   semanas: { segunda: string; abordadas: number }[];
+  /** Tudo o que foi ganho desde o dia 1 deste mês, tenha vindo de campanha ou não. */
+  vendidoNoMes: number;
 }
 
 export interface Copia {
@@ -196,6 +200,8 @@ export interface Negocio {
   proximaTarefa: string | null;
   /** O dia da próxima mensagem de uma campanha que não está pausada. */
   proximaMensagem: string | null;
+  /** O título da próxima tarefa, se foi uma regra que criou. */
+  tarefaDaRegra: string | null;
 }
 
 export interface Etapa {
@@ -210,9 +216,23 @@ export interface Tarefa {
   titulo: string;
   dia: string;
   hora: string | null;
+  /** Criada por uma regra do funil. */
+  porRegra: boolean;
 }
 
 /** O que desfaz o apagar: volta igual, inclusive a data em que foi criada. */
+export interface Regra { ligada: boolean; dias: number; tarefa: string }
+export type QualRegra = "parado" | "proposta" | "reuniao";
+export type Regras = Record<QualRegra, Regra>;
+export interface PainelDeRegras {
+  regras: Regras;
+  /** As empresas que receberiam uma tarefa agora, em cada regra. */
+  agora: Record<QualRegra, string[]>;
+  temProposta: boolean;
+  /** As tarefas criadas por esta mudança. */
+  criadas: number[];
+}
+
 export type TarefaApagada = Omit<Tarefa, "id" | "empresa"> & { criadaEm: string; concluidaEm: string | null };
 
 export type TipoManual = "nota" | "ligacao" | "mensagemEnviada" | "mensagemRecebida" | "email" | "reuniao";
@@ -682,6 +702,9 @@ export interface Metodos {
   };
   "canal.apagar": PorId;
   "canal.abrir": { parametros: { id: number; como: "whatsapp" | "ligacao" | "email" }; resultado: null };
+  "regras.abrir": { parametros: Record<string, never>; resultado: PainelDeRegras };
+  /** `desfazer`: tarefas que a mudança anterior criou. */
+  "regras.salvar": { parametros: { regras: Regras; desfazer: number[] }; resultado: PainelDeRegras };
   "funil.abrir": { parametros: { situacao: Situacao }; resultado: { etapas: Etapa[]; negocios: Negocio[] } };
   "resultados.abrir": { parametros: { dias: number | null }; resultado: PainelDeResultados };
   "etapas.salvar": { parametros: { etapas: { id: number | null; nome: string }[] }; resultado: null };

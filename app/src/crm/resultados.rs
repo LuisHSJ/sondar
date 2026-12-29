@@ -149,6 +149,7 @@ pub struct DaSemana {
 
 /// O que a tela Resultados mostra.
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Painel {
     pub de: String,
     pub ate: String,
@@ -163,6 +164,8 @@ pub struct Painel {
     pub perdidos: i64,
     pub motivos: Vec<Motivo>,
     pub semanas: Vec<DaSemana>,
+    /// Tudo o que foi ganho desde o dia 1 deste mês, tenha vindo de campanha ou não.
+    pub vendido_no_mes: i64,
 }
 
 /// Mais semanas que isto não cabem no gráfico: ficam as últimas.
@@ -257,6 +260,7 @@ pub fn painel(c: &Connection, hoje: NaiveDate, dias: Option<u32>) -> Result<Pain
         cidades: grupos(c, "coalesce(e.cidade, 'Sem cidade')", de, hoje)?,
         campanhas: grupos(c, "p.nome", de, hoje)?,
         perdidos: periodo(c, de, hoje)?.perdidos,
+        vendido_no_mes: periodo(c, hoje.with_day(1).unwrap_or(hoje), hoje)?.ganho_centavos,
         motivos: motivos(c, de, hoje)?,
         semanas: semanas(c, de, hoje)?,
     })
@@ -371,6 +375,7 @@ mod testes {
         assert_eq!((p.de.as_str(), p.primeira.as_deref()), ("2026-11-24", Some("2026-11-10")));
         assert_eq!(p.campanhas[0], Grupo { nome: "Sites".into(), abordadas: 2, responderam: 1 });
         assert_eq!((p.perdidos, p.motivos[0].vezes), (1, 1));
+        assert_eq!(p.vendido_no_mes, 3000, "toda venda do mês conta, a de antes da mensagem também");
         let contas: Vec<_> = p.semanas.iter().map(|s| (s.segunda.as_str(), s.abordadas)).collect();
         assert_eq!(contas, [("2026-11-23", 0), ("2026-11-30", 1), ("2026-12-07", 0), ("2026-12-14", 1), ("2026-12-21", 0)]);
         let tudo = painel(c, HOJE, None).unwrap();

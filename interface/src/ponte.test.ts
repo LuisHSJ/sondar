@@ -56,6 +56,8 @@ const METODOS: Record<keyof Metodos, true> = {
   "canal.apagar": true,
   "canal.abrir": true,
   "funil.abrir": true,
+  "regras.abrir": true,
+  "regras.salvar": true,
   "resultados.abrir": true,
   "etapas.salvar": true,
   "negocio.salvar": true,

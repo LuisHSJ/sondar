@@ -328,7 +328,7 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
           {tela === "empresas" && <Empresas abrir={abrir} ir={ir} versao={versao} aberta={empresa} aoLado={aoLado} listar={setVizinhas} />}
           {tela === "campanhas" && <Campanhas ir={ir} verMensagens={verMensagens} negocio={estado.preferencias.nomeNegocio} abrir={abrir} versao={versao} aberta={empresa} aoLado={aoLado} listar={setVizinhas} />}
           {tela === "funil" && <Funil abrir={abrir} versao={versao} aberta={empresa} listar={setVizinhas} mexeu={() => setDaTela((v) => v + 1)} />}
-          {tela === "resultados" && <Resultados perguntar={perguntar} verMensagens={verMensagens} />}
+          {tela === "resultados" && <Resultados perguntar={perguntar} verMensagens={verMensagens} meta={estado.preferencias.metaMes} salvarMeta={(metaMes) => salvar({ metaMes })} />}
           {tela === "negocio" && <MeuNegocio estado={estado} mudar={mudar} />}
           {tela === "configuracoes" && <Configuracoes lugar={lugar} estado={estado} mudar={mudar} salvar={salvar} recarregar={recarregar} trocouDados={trocouDados} />}
         </ComPainel>

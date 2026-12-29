@@ -41,7 +41,7 @@ function useApagarTarefa(mudou: () => unknown) {
   });
 }
 
-const quandoE = (t: Tarefa) => [dia(t.dia), t.hora].filter(Boolean).join(", ");
+const quandoE = (t: Tarefa) => [dia(t.dia), t.hora, t.porRegra && "criada por uma regra"].filter(Boolean).join(", ");
 
 /** As tarefas de uma empresa, na ficha. */
 export function ListaTarefas({ tarefas, mudou }: { tarefas: Tarefa[]; mudou: () => unknown }) {

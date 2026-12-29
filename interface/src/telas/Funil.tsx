@@ -5,6 +5,7 @@ import { dia, diaLocal, dias, dinheiro, plural, quando } from "../formato";
 import { IconeApagar, IconeDescer, IconeDia, IconeRelogio, IconeSubir } from "../Icones";
 import { pedir, type Etapa, type Negocio, type Situacao } from "../ponte";
 import { MenuEtapa } from "./Negocios";
+import { PainelRegras } from "./Regras";
 
 const SITUACOES: readonly { id: Situacao; nome: string }[] = [
   { id: "aberto", nome: "Abertos" },
@@ -26,11 +27,17 @@ export function Funil({ abrir, versao, aberta, listar, mexeu }: {
   const [situacao, setSituacao] = useState<Situacao>("aberto");
   const { dados, erro, recarregar } = useDados("funil.abrir", { situacao });
   const [editando, setEditando] = useState(false);
+  const { dados: regras, erro: erroRegras, recarregar: verRegras } = useDados("regras.abrir", {});
+  const [vendoRegras, setVendoRegras] = useState(false);
+  const botaoRegras = useRef<HTMLButtonElement>(null);
+  const ligadas = regras ? Object.values(regras.regras).filter((r) => r.ligada).length : 0;
   const fechada = aberta === null;
   useEffect(() => {
     void recarregar();
-  }, [versao, fechada, recarregar]);
+    void verRegras();
+  }, [versao, fechada, recarregar, verRegras]);
   const mudou = async () => {
+    void verRegras();
     await recarregar();
     mexeu();
   };
@@ -59,15 +66,28 @@ export function Funil({ abrir, versao, aberta, listar, mexeu }: {
         )}
         <span className="crescer" />
         <Escolha rotulo="Situação" valor={situacao} opcoes={SITUACOES} mudar={setSituacao} />
+        <button ref={botaoRegras} type="button" className="botao leve" aria-pressed={vendoRegras && fechada} disabled={!fechada} onClick={() => setVendoRegras(!vendoRegras)}>
+          {ligadas === 0 ? "Regras" : `Regras: ${plural(ligadas, "ligada", "ligadas")}`}
+        </button>
         <button type="button" className="botao leve" disabled={!dados} onClick={() => setEditando(true)}>Editar etapas</button>
       </header>
       {erro && <Falha erro={erro} tentar={recarregar} />}
-      {dados && situacao === "aberto" && negocios.length === 0 && (
-        <p className="na-tela fraco">Nenhum negócio aberto. Abra uma empresa e clique em "Novo negócio" para ela aparecer aqui.</p>
-      )}
-      {dados && (situacao === "aberto"
-        ? <Quadro etapas={dados.etapas} negocios={noQuadro} aberta={aberta} abrir={abrir} mudou={mudou} />
-        : <Fechados negocios={negocios} perdidos={situacao === "perdido"} aberta={aberta} abrir={abrir} mudou={mudou} />)}
+      <div className="funil-corpo">
+        <div className="funil-meio">
+          {dados && situacao === "aberto" && negocios.length === 0 && (
+            <p className="na-tela fraco">Nenhum negócio aberto. Abra uma empresa e clique em "Novo negócio" para ela aparecer aqui.</p>
+          )}
+          {dados && (situacao === "aberto"
+            ? <Quadro etapas={dados.etapas} negocios={noQuadro} aberta={aberta} abrir={abrir} mudou={mudou} />
+            : <Fechados negocios={negocios} perdidos={situacao === "perdido"} aberta={aberta} abrir={abrir} mudou={mudou} />)}
+        </div>
+        {vendoRegras && fechada && (
+          <PainelRegras painel={regras} erro={erroRegras} tentarDeNovo={verRegras} mudou={mudou} aoFechar={() => {
+            setVendoRegras(false);
+            botaoRegras.current?.focus();
+          }} />
+        )}
+      </div>
       {editando && dados && (
         <FormEtapas etapas={dados.etapas} mudou={mudou} aoFechar={() => setEditando(false)} />
       )}
@@ -121,7 +141,7 @@ function Quadro({ etapas, negocios, aberta, abrir, mudou }: {
     return (
       <p className={tarde ? "cartao-pe tarde" : "cartao-pe fraco"}>
         {n.proximaTarefa ?? n.proximaMensagem ? <IconeDia t={13} /> : <IconeRelogio t={13} />}
-        {n.proximaTarefa ? <span>{atrasada ? "Tarefa atrasada," : "Tarefa"} {dia(n.proximaTarefa)}</span>
+        {n.proximaTarefa ? <span>{atrasada ? "Tarefa atrasada," : "Tarefa"} {dia(n.proximaTarefa)}{n.tarefaDaRegra && <>: {n.tarefaDaRegra}<small>Criada por uma regra</small></>}</span>
           : n.proximaMensagem ? <span>{n.proximaMensagem <= hoje ? "Mensagem na fila" : `Mensagem ${dia(n.proximaMensagem)}`}</span>
           : <span>Sem tarefa, {n.paradoHa === 0 ? "movimentado hoje" : `parado há ${dias(n.paradoHa)}`}</span>}
       </p>

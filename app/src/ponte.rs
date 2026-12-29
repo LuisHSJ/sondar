@@ -6,6 +6,7 @@ pub use aparelho::BLOQUEADO_ATE;
 mod audios;
 mod ceps;
 mod lembretes;
+mod regras;
 mod sozinho;
 mod versao;
 
@@ -27,6 +28,7 @@ use crate::canais::leitura::{self, Tela};
 use crate::copias;
 use crate::consulta::Consulta;
 use crate::segredos::Segredo;
+use crate::crm::regras::{self as crm_regras, Regras};
 use crate::crm::sozinho::{self as regras_do_modo, Modo};
 use crate::crm::nota::{self, Pesos, PesosAntigos};
 use crate::crm::{
@@ -148,6 +150,10 @@ pub enum Pedido {
     AbrirFunil { situacao: Situacao },
     #[serde(rename = "resultados.abrir")]
     AbrirResultados { dias: Option<u32> },
+    #[serde(rename = "regras.abrir")]
+    AbrirRegras {},
+    #[serde(rename = "regras.salvar")]
+    SalvarRegras { regras: Regras, desfazer: Vec<i64> },
     #[serde(rename = "etapas.salvar")]
     SalvarEtapas { etapas: Vec<negocios::EtapaEditada> },
     #[serde(rename = "negocio.salvar")]
@@ -385,6 +391,7 @@ pub struct Mudancas {
     barra_recolhida: Option<bool>,
     aviso_tarefa: Option<AvisoTarefa>,
     avisar_versao: Option<bool>,
+    meta_mes: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -471,6 +478,7 @@ pub struct Ponte {
     voz: Arc<dyn Voz>,
     audios: audios::Audios,
     lembretes: lembretes::Lembretes,
+    regras: regras::Vigia,
     versao: versao::Versao,
     /// O que o aparelho ainda tem a dizer para a janela.
     saidas: Vec<Saida>,
@@ -552,7 +560,7 @@ impl Ponte {
         ceps::limpar(&reais.raiz);
         let consulta = Consulta::nova(Segredo::em(reais.segredos.join("consulta")));
         let mut ponte = Self { consulta, banco, caminhos, reais, teste, sistema, rede, buscador, ceps: ceps::Ceps::default(), motor, enviar, escrevendo: HashSet::new(), respondendo: HashSet::new(), sozinho: sozinho::Sozinho::default(), assistente: Assistente::default(), dados: 0, whatsapp: Whatsapp::default(),
-            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), versao: versao::Versao::default(), saidas: vec![] };
+            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), regras: regras::Vigia::default(), versao: versao::Versao::default(), saidas: vec![] };
         ponte.rever_sites()?;
         ponte.limpar_arquivos()?;
         ponte.comecar_aparelho()?;
@@ -1041,6 +1049,10 @@ impl Ponte {
                     self.versao.conferir_ja();
                 }
                 p.avisar_versao = mudancas.avisar_versao.unwrap_or(p.avisar_versao);
+                if let Some(meta) = mudancas.meta_mes {
+                    anyhow::ensure!(meta <= 100_000_000_000, "essa meta é alta demais");
+                    p.meta_mes = meta;
+                }
                 p.barra_recolhida = mudancas.barra_recolhida.unwrap_or(p.barra_recolhida);
                 // A conversa aberta é com o outro motor.
                 if !p.assistente_com_ia || mudou_via {
@@ -1297,6 +1309,8 @@ impl Ponte {
                 Situacao::Ganho => "ganho",
                 Situacao::Perdido => "perdido",
             })?)?,
+            P::AbrirRegras {} => json(crm_regras::painel(c, Regras::ler(&self.banco)?, vec![])?)?,
+            P::SalvarRegras { regras, desfazer } => json(self.salvar_regras(regras, &desfazer, hoje)?)?,
             P::SalvarEtapas { etapas } => nada(self.banco.escrever(|c| negocios::salvar_etapas(c, &etapas)))?,
             P::SalvarNegocio { id, negocio } => json(self.banco.escrever(|c| negocios::salvar(c, id, &negocio))?)?,
             P::MoverNegocio { id, etapa_id } => nada(self.banco.escrever(|c| negocios::mover(c, id, etapa_id)))?,
@@ -1307,7 +1321,14 @@ impl Ponte {
             P::ApagarNegocio { id } => nada(self.banco.escrever(|c| negocios::apagar(c, id)))?,
 
             P::RegistrarEvento { empresa_id, tipo, texto } => {
-                json!({ "automatica": self.banco.escrever(|c| eventos::registrar(c, empresa_id, None, &tipo, &texto))? })
+                let regras = Regras::ler(&self.banco)?;
+                json!({ "automatica": self.banco.escrever(|c| {
+                    let automatica = eventos::registrar(c, empresa_id, None, &tipo, &texto)?;
+                    if tipo == "reuniao" && regras.alguma() {
+                        crm_regras::aplicar(c, &regras, hoje)?;
+                    }
+                    Ok(automatica)
+                })? })
             }
             P::ApagarEvento { id } => nada(self.banco.escrever(|c| eventos::apagar(c, id)))?,
 

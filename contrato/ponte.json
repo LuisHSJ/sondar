@@ -34,7 +34,8 @@
         "tamanhoTexto": "normal",
         "barraRecolhida": false,
         "avisoTarefa": "naHora",
-        "avisarVersao": true
+        "avisarVersao": true,
+        "metaMes": 0
       },
       "teste": null,
       "versaoNova": null
@@ -64,7 +65,8 @@
       "tamanhoTexto": "grande",
       "barraRecolhida": true,
       "avisoTarefa": "naHora",
-      "avisarVersao": true
+      "avisarVersao": true,
+      "metaMes": 0
     },
     "resultado": {
       "nomeNegocio": "Padaria da Ana",
@@ -89,7 +91,8 @@
       "tamanhoTexto": "grande",
       "barraRecolhida": true,
       "avisoTarefa": "naHora",
-      "avisarVersao": true
+      "avisarVersao": true,
+      "metaMes": 0
     }
   },
   "pasta.abrir": {
@@ -162,7 +165,8 @@
         "tamanhoTexto": "normal",
         "barraRecolhida": false,
         "avisoTarefa": "naHora",
-        "avisarVersao": true
+        "avisarVersao": true,
+        "metaMes": 0
       },
       "teste": null,
       "versaoNova": null
@@ -183,7 +187,8 @@
           "empresa": "Pão Bom",
           "titulo": "Mandar orçamento",
           "dia": "2026-12-22",
-          "hora": "10:00"
+          "hora": "10:00",
+          "porRegra": false
         }
       ],
       "hoje": [
@@ -193,7 +198,8 @@
           "empresa": "Pão Bom",
           "titulo": "Ligar para a Ana",
           "dia": "2026-12-23",
-          "hora": "10:00"
+          "hora": "10:00",
+          "porRegra": false
         }
       ],
       "proximas": [
@@ -203,7 +209,8 @@
           "empresa": "Pão Bom",
           "titulo": "Reunião na loja",
           "dia": "2026-12-24",
-          "hora": "14:30"
+          "hora": "14:30",
+          "porRegra": false
         }
       ],
       "depois": [
@@ -213,7 +220,8 @@
           "empresa": "Pão Bom",
           "titulo": "Perguntar do contrato",
           "dia": "2027-01-15",
-          "hora": null
+          "hora": null,
+          "porRegra": false
         }
       ],
       "parados": [
@@ -229,7 +237,8 @@
           "fechadoEm": null,
           "paradoHa": 12,
           "proximaTarefa": null,
-          "proximaMensagem": null
+          "proximaMensagem": null,
+          "tarefaDaRegra": null
         }
       ],
       "respostas": [
@@ -552,7 +561,8 @@
           "fechadoEm": null,
           "paradoHa": 3,
           "proximaTarefa": "2026-12-24",
-          "proximaMensagem": "2099-01-05"
+          "proximaMensagem": "2099-01-05",
+          "tarefaDaRegra": null
         },
         {
           "id": 2,
@@ -566,7 +576,8 @@
           "fechadoEm": "2026-12-20T14:00:00Z",
           "paradoHa": 3,
           "proximaTarefa": "2026-12-24",
-          "proximaMensagem": "2099-01-05"
+          "proximaMensagem": "2099-01-05",
+          "tarefaDaRegra": null
         }
       ],
       "tarefas": [
@@ -576,7 +587,8 @@
           "empresa": "Pão Bom",
           "titulo": "Ligar para a Ana",
           "dia": "2026-12-23",
-          "hora": "10:00"
+          "hora": "10:00",
+          "porRegra": false
         }
       ],
       "campanhas": [
@@ -847,7 +859,8 @@
           "fechadoEm": null,
           "paradoHa": 12,
           "proximaTarefa": null,
-          "proximaMensagem": null
+          "proximaMensagem": null,
+          "tarefaDaRegra": null
         },
         {
           "id": 1,
@@ -861,9 +874,87 @@
           "fechadoEm": null,
           "paradoHa": 3,
           "proximaTarefa": "2026-12-24",
-          "proximaMensagem": null
+          "proximaMensagem": null,
+          "tarefaDaRegra": null
         }
       ]
+    }
+  },
+  "regras.abrir": {
+    "parametros": {},
+    "resultado": {
+      "regras": {
+        "parado": {
+          "ligada": false,
+          "dias": 7,
+          "tarefa": "Retomar o contato"
+        },
+        "proposta": {
+          "ligada": false,
+          "dias": 3,
+          "tarefa": "Perguntar se ficou dúvida"
+        },
+        "reuniao": {
+          "ligada": false,
+          "dias": 0,
+          "tarefa": "Mandar a proposta"
+        }
+      },
+      "agora": {
+        "parado": [],
+        "proposta": [],
+        "reuniao": []
+      },
+      "temProposta": true,
+      "criadas": []
+    }
+  },
+  "regras.salvar": {
+    "parametros": {
+      "regras": {
+        "parado": {
+          "ligada": false,
+          "dias": 7,
+          "tarefa": "Retomar o contato"
+        },
+        "proposta": {
+          "ligada": false,
+          "dias": 3,
+          "tarefa": "Perguntar se ficou dúvida"
+        },
+        "reuniao": {
+          "ligada": false,
+          "dias": 0,
+          "tarefa": "Mandar a proposta"
+        }
+      },
+      "desfazer": []
+    },
+    "resultado": {
+      "regras": {
+        "parado": {
+          "ligada": false,
+          "dias": 7,
+          "tarefa": "Retomar o contato"
+        },
+        "proposta": {
+          "ligada": false,
+          "dias": 3,
+          "tarefa": "Perguntar se ficou dúvida"
+        },
+        "reuniao": {
+          "ligada": false,
+          "dias": 0,
+          "tarefa": "Mandar a proposta"
+        }
+      },
+      "agora": {
+        "parado": [],
+        "proposta": [],
+        "reuniao": []
+      },
+      "temProposta": true,
+      "criadas": []
     }
   },
   "resultados.abrir": {
@@ -974,7 +1065,8 @@
           "segunda": "2026-12-21",
           "abordadas": 26
         }
-      ]
+      ],
+      "vendidoNoMes": 730000
     }
   },
   "etapas.salvar": {
@@ -1342,7 +1434,8 @@
       "dia": "2026-12-24",
       "hora": "10:00",
       "criadaEm": "2026-12-20T13:00:00Z",
-      "concluidaEm": null
+      "concluidaEm": null,
+      "porRegra": false
     }
   },
   "tarefa.voltar": {
@@ -1353,7 +1446,8 @@
         "dia": "2026-12-24",
         "hora": "10:00",
         "criadaEm": "2026-12-20T13:00:00Z",
-        "concluidaEm": null
+        "concluidaEm": null,
+        "porRegra": false
       }
     },
     "resultado": null
