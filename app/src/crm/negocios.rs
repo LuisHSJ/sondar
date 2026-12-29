@@ -241,14 +241,27 @@ pub fn ganhar(c: &Connection, id: i64, valor: Option<i64>, falar_em_meses: Optio
     }
     let antes = um(c, id)?;
     fechar(c, id, true, "")?;
+    c.execute("UPDATE negocios SET valor_centavos = ?2 WHERE id = ?1", params![id, valor])?;
+    falar_de_novo(c, &antes, falar_em_meses, hoje)
+}
+
+/// O motivo da perda e, se a pessoa quiser, uma tarefa para tentar de novo mais tarde.
+pub fn perder(c: &Connection, id: i64, motivo: &str, falar_em_meses: Option<u32>, hoje: NaiveDate) -> Result<()> {
+    let antes = um(c, id)?;
+    fechar(c, id, false, motivo)?;
+    falar_de_novo(c, &antes, falar_em_meses, hoje)
+}
+
+/// Marca a tarefa e guarda o que `reabrir` desfaz. A coluna `ao_ganhar` vale também para a perda.
+fn falar_de_novo(c: &Connection, antes: &Negocio, em_meses: Option<u32>, hoje: NaiveDate) -> Result<()> {
     let mut tarefa = None;
-    if let Some(meses) = falar_em_meses {
+    if let Some(meses) = em_meses {
         let dia = hoje.checked_add_months(Months::new(meses.clamp(1, 24))).context("data inválida")?;
         tarefas::salvar(c, None, Some(antes.empresa_id), FALAR_DE_NOVO, &fila::dia_util(dia).to_string(), None)?;
-        tarefa = Some(c.query_row("SELECT max(id) FROM tarefas", [], |l| l.get::<_, i64>(0))?);
+        tarefa = Some(c.last_insert_rowid());
     }
     let desfazer = json!({ "valor": antes.valor_centavos, "tarefa": tarefa }).to_string();
-    c.execute("UPDATE negocios SET valor_centavos = ?2, ao_ganhar = ?3 WHERE id = ?1", params![id, valor, desfazer])?;
+    c.execute("UPDATE negocios SET ao_ganhar = ?2 WHERE id = ?1", params![antes.id, desfazer])?;
     Ok(())
 }
 
@@ -425,6 +438,29 @@ mod testes {
         assert_eq!(da_empresa(c, ids[2]).unwrap()[0].proxima_mensagem.as_deref(), Some("2099-01-05"));
         c.execute("UPDATE campanhas SET pausada = 1", []).unwrap();
         assert_eq!(parados(c).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn perder_marca_quando_falar_de_novo_e_reabrir_tira_a_tarefa() {
+        let (_d, b) = banco();
+        let c = b.conexao();
+        let e = empresa(&b, "A");
+        let hoje = NaiveDate::from_ymd_opt(2026, 12, 29).unwrap();
+        let id = salvar(c, None, &novo(e)).unwrap();
+        let valor = um(c, id).unwrap().valor_centavos;
+        assert!(perder(c, id, " ", Some(3), hoje).is_err());
+        assert!(tarefas::pendentes_da_empresa(c, e).unwrap().is_empty());
+
+        perder(c, id, "Preço", Some(3), hoje).unwrap();
+        let n = um(c, id).unwrap();
+        assert_eq!((n.situacao.as_str(), n.motivo_perda.as_deref(), n.valor_centavos), ("perdido", Some("Preço"), valor));
+        let t = tarefas::pendentes_da_empresa(c, e).unwrap();
+        assert_eq!((t.len(), t[0].titulo.as_str(), t[0].dia.as_str()), (1, "Falar de novo", "2027-03-29"));
+
+        reabrir(c, id).unwrap();
+        assert_eq!((um(c, id).unwrap().valor_centavos, tarefas::pendentes_da_empresa(c, e).unwrap().len()), (valor, 0));
+        perder(c, id, "Preço", None, hoje).unwrap();
+        assert!(tarefas::pendentes_da_empresa(c, e).unwrap().is_empty());
     }
 
     #[test]

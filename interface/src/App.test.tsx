@@ -444,6 +444,17 @@ test("perder um negócio pede o motivo antes", async () => {
   await waitFor(() => expect(enviados("negocio.fechar")).toEqual([{ id: 1, ganho: false, motivo: "Preço", valorCentavos: null, falarEmMeses: null }]));
 });
 
+test("perder um negócio deixa marcar quando falar de novo, com volta", async () => {
+  await ir("Funil");
+  await acao("Mover Pão Bom", "Perdi");
+  clicar("Sem interesse agora");
+  fireEvent.click(screen.getByLabelText("3 meses"));
+  clicar("Marcar como perdido");
+  await waitFor(() => expect(enviados("negocio.fechar")).toEqual([{ id: 1, ganho: false, motivo: "Sem interesse agora", valorCentavos: null, falarEmMeses: 3 }]));
+  fireEvent.click(await screen.findByRole("button", { name: "Reabrir" }));
+  await waitFor(() => expect(enviados("negocio.reabrir")).toEqual([{ id: 1 }]));
+});
+
 test("ganhar um negócio pergunta o valor e deixa marcar quando falar de novo", async () => {
   await ir("Funil");
   await acao("Mover Pão Bom", "Ganhei");

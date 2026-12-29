@@ -63,11 +63,21 @@ export function MenuEtapa({ negocio, etapas, mudou }: DoNegocio) {
   );
 }
 
-const FALAR_DE_NOVO = [{ id: "0", nome: "Não" }, { id: "1", nome: "1 mês" }, { id: "6", nome: "6 meses" }, { id: "12", nome: "1 ano" }] as const;
+const DEPOIS_DE_GANHAR = [{ id: "0", nome: "Não" }, { id: "1", nome: "1 mês" }, { id: "6", nome: "6 meses" }, { id: "12", nome: "1 ano" }] as const;
+const DEPOIS_DE_PERDER = [{ id: "0", nome: "Não" }, { id: "3", nome: "3 meses" }, { id: "6", nome: "6 meses" }, { id: "12", nome: "1 ano" }] as const;
+
+function FalarDeNovo<T extends string>({ valor, opcoes, mudar }: { valor: T; opcoes: readonly { id: T; nome: string }[]; mudar: (v: T) => void }) {
+  return (
+    <div className="campo-bloco">
+      <span aria-hidden="true">Marcar uma tarefa para falar de novo?</span>
+      <Escolha rotulo="Marcar uma tarefa para falar de novo?" valor={valor} opcoes={opcoes} mudar={mudar} />
+    </div>
+  );
+}
 
 function FormGanho({ negocio, mudou, aoFechar }: { negocio: Negocio; mudou: () => unknown; aoFechar: () => void }) {
   const [valor, setValor] = useState(dinheiroParaCampo(negocio.valorCentavos));
-  const [meses, setMeses] = useState<(typeof FALAR_DE_NOVO)[number]["id"]>("0");
+  const [meses, setMeses] = useState<(typeof DEPOIS_DE_GANHAR)[number]["id"]>("0");
   const tentar = useTentar();
   const avisar = useContext(Avisar);
   return (
@@ -88,23 +98,28 @@ function FormGanho({ negocio, mudou, aoFechar }: { negocio: Negocio; mudou: () =
       }}
     >
       <Campo rotulo="Valor da venda (R$)" valor={valor} mudar={setValor} dica="1.500,00" foco />
-      <div className="campo-bloco">
-        <span aria-hidden="true">Marcar uma tarefa para falar de novo?</span>
-        <Escolha rotulo="Marcar uma tarefa para falar de novo?" valor={meses} opcoes={FALAR_DE_NOVO} mudar={setMeses} />
-      </div>
+      <FalarDeNovo valor={meses} opcoes={DEPOIS_DE_GANHAR} mudar={setMeses} />
     </Formulario>
   );
 }
 
 function FormPerda({ negocio, mudou, aoFechar }: { negocio: Negocio; mudou: () => unknown; aoFechar: () => void }) {
   const [motivo, setMotivo] = useState("");
+  const [meses, setMeses] = useState<(typeof DEPOIS_DE_PERDER)[number]["id"]>("0");
+  const tentar = useTentar();
+  const avisar = useContext(Avisar);
   return (
     <Formulario
       titulo={`Por que ${negocio.empresa} não fechou?`}
       botao="Marcar como perdido"
       aoFechar={aoFechar}
       enviar={async () => {
-        await pedir("negocio.fechar", { id: negocio.id, ganho: false, motivo, valorCentavos: null, falarEmMeses: null });
+        await pedir("negocio.fechar", { id: negocio.id, ganho: false, motivo, valorCentavos: null, falarEmMeses: Number(meses) || null });
+        avisar({
+          texto: `${negocio.empresa} foi para Perdidos. As mensagens dela saíram da fila.`,
+          desfazer: () => void tentar(() => pedir("negocio.reabrir", { id: negocio.id })).then(mudou),
+          nomeDesfazer: "Reabrir",
+        });
         void mudou();
       }}
     >
@@ -114,6 +129,7 @@ function FormPerda({ negocio, mudou, aoFechar }: { negocio: Negocio; mudou: () =
         ))}
       </div>
       <Campo rotulo="Motivo" valor={motivo} mudar={setMotivo} foco />
+      <FalarDeNovo valor={meses} opcoes={DEPOIS_DE_PERDER} mudar={setMeses} />
     </Formulario>
   );
 }

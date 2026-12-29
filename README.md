@@ -82,7 +82,8 @@ Quem está esperando você, o que falta enviar e as tarefas do dia, na mesma tel
 </picture>
 
 O funil soma os valores e aponta o que ficou sem próximo passo. Em **Resultados**, você vê quais ramos, cidades e campanhas mais
-respondem, e por que os negócios não fecharam.
+respondem, e por que os negócios não fecharam. Perdeu uma venda? O app
+pode lembrar você de falar de novo daqui a 3 meses, 6 meses ou 1 ano.
 
 ### E mais
 

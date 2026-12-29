@@ -167,7 +167,7 @@ pub enum Pedido {
     #[serde(rename = "negocio.mover")]
     MoverNegocio { id: i64, etapa_id: i64 },
     #[serde(rename = "negocio.fechar")]
-    /// `valor_centavos` e `falar_em_meses` só valem para quem comprou.
+    /// `valor_centavos` só vale para quem comprou.
     FecharNegocio { id: i64, ganho: bool, motivo: String, valor_centavos: Option<i64>, falar_em_meses: Option<u32> },
     #[serde(rename = "negocio.reabrir")]
     ReabrirNegocio { id: i64 },
@@ -1359,7 +1359,7 @@ impl Ponte {
             P::SalvarNegocio { id, negocio } => json(self.banco.escrever(|c| negocios::salvar(c, id, &negocio))?)?,
             P::MoverNegocio { id, etapa_id } => nada(self.banco.escrever(|c| negocios::mover(c, id, etapa_id)))?,
             P::FecharNegocio { id, ganho, motivo, valor_centavos, falar_em_meses } => nada(self.banco.escrever(|c| {
-                if ganho { negocios::ganhar(c, id, valor_centavos, falar_em_meses, hoje) } else { negocios::fechar(c, id, false, &motivo) }
+                if ganho { negocios::ganhar(c, id, valor_centavos, falar_em_meses, hoje) } else { negocios::perder(c, id, &motivo, falar_em_meses, hoje) }
             }))?,
             P::ReabrirNegocio { id } => nada(self.banco.escrever(|c| negocios::reabrir(c, id)))?,
             P::ApagarNegocio { id } => nada(self.banco.escrever(|c| negocios::apagar(c, id)))?,
