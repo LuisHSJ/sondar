@@ -1,12 +1,12 @@
 import { Fragment, useContext, useDeferredValue, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Abas, andarNaLista, Campo, Erro, Falha, Formulario, MarcarTodas, Menu, useVizinhas, type Vizinhas } from "../componentes";
+import { Abas, andarNaLista, Atencao, Campo, Erro, Falha, Formulario, MarcarTodas, Menu, useVizinhas, type Vizinhas } from "../componentes";
 import { Avisar, mensagemDe, useDados, useNaoSalvo, useTentar } from "../dados";
 import { dia, diaLocal, plural, telefone } from "../formato";
-import { IconeApagar, IconeCerto, IconeMais, IconeMenos, IconePontos, IconeRelogio, IconeSaiu, IconeVoltar } from "../Icones";
+import { IconeApagar, IconeAviso, IconeCerto, IconeMais, IconeMenos, IconePontos, IconeRelogio, IconeSaiu, IconeVoltar } from "../Icones";
 import { MELHORES } from "./Achar";
 import { AVISO_SOZINHO, saiSozinho, useDepoisDeAdicionar } from "./Aparelho";
 import { Importar } from "./Importar";
-import { pedir, type Campanha, type NaCampanha, type Passo } from "../ponte";
+import { pedir, type Aparelho, type Campanha, type NaCampanha, type Passo } from "../ponte";
 
 type Abrir = (empresa: number) => void;
 
@@ -83,7 +83,7 @@ export function Campanhas({ negocio, abrir, ir, verMensagens, ...doPainel }: { n
             ))}
           </ul>
         </section>
-        <Detalhe key={campanha.id} campanha={campanha} parte={parte} mudarParte={setParte} abrir={abrir} {...doPainel} mudou={recarregar} ir={setPagina} voltar={() => setNaLista(true)} />
+        <Detalhe key={campanha.id} campanha={campanha} parte={parte} mudarParte={setParte} aparelho={aparelho} verMensagens={verMensagens} abrir={abrir} {...doPainel} mudou={recarregar} ir={setPagina} voltar={() => setNaLista(true)} />
       </div>
     </section>
   );
@@ -96,10 +96,12 @@ const MOSTRAR = [
   { id: "paradas", nome: "Paradas", vale: (e: NaCampanha) => !e.respondeu && (e.estado === "cancelado" || e.estado === "pulado") },
 ] as const;
 
-function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado, listar, mudou, ir, voltar }: DoPainel & {
+function Detalhe({ campanha: c, parte, mudarParte, aparelho, verMensagens, abrir, versao, aberta, aoLado, listar, mudou, ir, voltar }: DoPainel & {
   campanha: Campanha;
   parte: Parte;
   mudarParte: (parte: Parte) => void;
+  aparelho: Aparelho | null;
+  verMensagens: () => void;
   abrir: Abrir;
   mudou: () => Promise<void>;
   ir: (pagina: "editar" | "adicionar") => void;
@@ -181,7 +183,14 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
       {parte === "caminho" && (
         <div className="rolar">
           {empresas.erro && <Falha erro={empresas.erro} tentar={recarregar} />}
-          <Caminho passos={c.passos} lugares={lugares} vendo={vendo} ver={setVendo} aberta={aberta} abrir={abrir} />
+          {aparelho?.travado && aparelho.conexao !== "desligado" && (
+            <div className="trajeto-parado">
+              <Atencao acoes={<button type="button" className="link" onClick={verMensagens}>Ver em Hoje</button>}>
+                <b className="forte">O envio automático parou.</b> Motivo: {aparelho.travado}. As mensagens continuam na fila.
+              </Atencao>
+            </div>
+          )}
+          <Caminho passos={c.passos} lugares={lugares} vendo={vendo} ver={setVendo} aberta={aberta} abrir={abrir} verMensagens={verMensagens} />
         </div>
       )}
       {apagando && (
@@ -196,15 +205,17 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
 
 const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-type Lugar = number | "responderam" | "fim" | "pararam";
+type Lugar = number | `parou-${number}` | "responderam" | "fim" | "pararam";
 
 /** Onde cada empresa está. Cada uma aparece em um lugar só, e a soma dá o total da campanha. */
 function porLugar(empresas: NaCampanha[], passos: number): Map<Lugar, NaCampanha[]> {
   const lugar = (e: NaCampanha): Lugar => {
     const respondeu = e.respondeu || e.motivo === "respondeu";
     // Um rascunho ainda vai sair, mesmo que a empresa já tenha respondido antes.
-    if (e.estado === "rascunho" || (e.estado === "aberto" && !respondeu)) return Math.min(e.passo, passos);
+    const passo = Math.min(e.passo, passos);
+    if (e.estado === "rascunho" || (e.estado === "aberto" && !respondeu)) return e.pendencia ? `parou-${passo}` : passo;
     if (respondeu) return "responderam";
+    if (e.pendencia) return `parou-${passo}`;
     return e.estado === "enviado" ? "fim" : "pararam";
   };
   const mapa = new Map<Lugar, NaCampanha[]>();
@@ -218,7 +229,7 @@ function porLugar(empresas: NaCampanha[], passos: number): Map<Lugar, NaCampanha
 }
 
 /** A campanha de cima para baixo: o que sai, quanto espera, quem está em cada passo e o que acontece se a empresa responder. */
-function Caminho({ passos, lugares, vendo, ver, aberta, abrir }: {
+function Caminho({ passos, lugares, vendo, ver, aberta, abrir, verMensagens }: {
   passos: Passo[];
   /** Vazio enquanto as empresas não chegam. */
   lugares: Map<Lugar, NaCampanha[]> | null;
@@ -227,21 +238,33 @@ function Caminho({ passos, lugares, vendo, ver, aberta, abrir }: {
   ver: (l: Lugar | null) => void;
   aberta: number | null;
   abrir: Abrir;
+  verMensagens: () => void;
 }) {
-  const parte = (lugar: Lugar, titulo: string, icone: ReactNode, resto: ReactNode, palavra = "") => {
+  const parte = (lugar: Lugar, titulo: string, icone: ReactNode, resto: ReactNode, palavra = "", parou?: Lugar) => {
     const quais = lugares?.get(lugar) ?? [];
     const quantas = `${plural(quais.length, "empresa", "empresas")}${palavra}`;
     const mostrando = vendo === lugar && quais.length > 0;
+    const paradas = (parou && lugares?.get(parou)) || [];
+    const nasParadas = vendo === parou && paradas.length > 0;
+    const pedem = paradas.length === 1 ? "precisa de você" : "precisam de você";
     return (
       <>
         <span className="trajeto-ponto" aria-hidden="true">{icone}</span>
         <div>
           <div className="trajeto-topo">
             <h3>{titulo}</h3>
-            {lugares && (quais.length === 0
-              ? <span className="fraco">Nenhuma empresa</span>
-              : <button type="button" className="link" aria-expanded={mostrando} aria-label={`${titulo}: ${quantas}`} onClick={() => ver(mostrando ? null : lugar)}>{quantas}</button>)}
+            <div className="trajeto-quantas">
+              {parou && paradas.length > 0 && (
+                <button type="button" className="link tarde" aria-expanded={nasParadas} aria-label={`${titulo}: ${plural(paradas.length, "empresa", "empresas")} ${pedem}`} onClick={() => ver(nasParadas ? null : parou)}>
+                  <IconeAviso t={14} />{paradas.length} {pedem}
+                </button>
+              )}
+              {lugares && (quais.length > 0
+                ? <button type="button" className="link" aria-expanded={mostrando} aria-label={`${titulo}: ${quantas}`} onClick={() => ver(mostrando ? null : lugar)}>{quantas}</button>
+                : paradas.length === 0 && <span className="fraco">Nenhuma empresa</span>)}
+            </div>
           </div>
+          {nasParadas && <Quais empresas={paradas} aberta={aberta} abrir={abrir} verMensagens={verMensagens} />}
           {mostrando && <Quais empresas={quais} aberta={aberta} abrir={abrir} />}
           {resto}
         </div>
@@ -257,10 +280,11 @@ function Caminho({ passos, lugares, vendo, ver, aberta, abrir }: {
             <li key={i}>
               {parte(i + 1, i === 0 ? "Primeira mensagem" : `Retorno ${i}`, <IconeSaiu />, (
                 <>
-                  <p className="mensagem-pronta">{p.texto.split(/(\{[^{}]*\})/).map((t, n) => (n % 2 ? <b key={n} className="forte">{t}</b> : t))}</p>
+                  <p className="mensagem-pronta">{p.texto.split(/(\{[^{}]*\})/).map((t, n) => (n % 2 ? <span key={n} className="variavel">{t}</span> : t))}</p>
                   <p className="trajeto-espera"><IconeRelogio t={14} />{proximo ? `Sem resposta em ${plural(proximo.dias, "dia", "dias")}, vem o Retorno ${i + 1}` : "Sem resposta, a campanha termina"}</p>
+                  {i === 0 && proximo && <p className="trajeto-regra">Se cair em fim de semana ou feriado nacional, fica para o próximo dia útil.</p>}
                 </>
-              ), " esperando a vez")}
+              ), " esperando a vez", `parou-${i + 1}`)}
             </li>
           );
         })}
@@ -282,7 +306,8 @@ function Caminho({ passos, lugares, vendo, ver, aberta, abrir }: {
 
 const DE_UMA_VEZ = 20;
 
-function Quais({ empresas, aberta, abrir }: { empresas: NaCampanha[]; aberta: number | null; abrir: Abrir }) {
+/** Com `verMensagens`, cada uma diz por que parou e o que fazer. */
+function Quais({ empresas, aberta, abrir, verMensagens }: { empresas: NaCampanha[]; aberta: number | null; abrir: Abrir; verMensagens?: () => void }) {
   const [todas, setTodas] = useState(false);
   const lista = todas ? empresas : empresas.slice(0, DE_UMA_VEZ);
   return (
@@ -290,7 +315,14 @@ function Quais({ empresas, aberta, abrir }: { empresas: NaCampanha[]; aberta: nu
       {lista.map((e) => (
         <li key={e.id} className={e.empresaId === aberta ? "aqui" : undefined}>
           <button type="button" className="nome forte cortar" data-item aria-current={e.empresaId === aberta || undefined} onClick={() => abrir(e.empresaId)}>{e.empresa}</button>
-          <span className="fraco">{[andamento(e), diaDe(e)].filter(Boolean).join(", ")}</span>
+          {verMensagens ? (
+            <>
+              {e.pendencia === "confirmar"
+                ? <button type="button" className="link" aria-label={`Conferir ${e.empresa} em Hoje`} onClick={verMensagens}>Conferir em Hoje</button>
+                : <button type="button" className="link" aria-label={`Pôr outro número em ${e.empresa}`} onClick={() => abrir(e.empresaId)}>Pôr outro número</button>}
+              <small className="fraco">{e.pendencia === "confirmar" ? "Falta confirmar se a mensagem saiu." : "Nenhum número com WhatsApp para tentar."}</small>
+            </>
+          ) : <span className="fraco">{[andamento(e), diaDe(e)].filter(Boolean).join(", ")}</span>}
         </li>
       ))}
       {lista.length < empresas.length && <li><button type="button" className="link" onClick={() => setTodas(true)}>Mostrar as {empresas.length}</button></li>}
@@ -303,7 +335,7 @@ function andamento(e: NaCampanha): string {
   const qual = retorno ? `Retorno ${e.passo - 1}` : "Primeira mensagem";
   switch (e.estado) {
     case "rascunho": return qual;
-    case "aberto": return `${qual} ${retorno ? "aberto" : "aberta"}, falta confirmar`;
+    case "aberto": return e.pendencia ? `${qual} ${retorno ? "aberto" : "aberta"}, falta confirmar` : `${qual}, enviando`;
     case "enviado": return `${qual} ${retorno ? "enviado" : "enviada"}`;
     case "pulado": return "Tirada da campanha";
     case "cancelado": return e.respondeu && e.motivo === "respondeu" ? "Parou depois da resposta" : `Parou: ${e.motivo}`;

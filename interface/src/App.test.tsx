@@ -289,6 +289,30 @@ test("registro no histórico só limpa o texto quando grava", async () => {
   expect(enviados("evento.registrar")[1]).toEqual({ empresaId: 1, tipo: "ligacao", texto: "não atendeu" });
 });
 
+test("com muitos registros, o histórico separa por tipo, e o registro novo volta a mostrar tudo", async () => {
+  const ficha = contrato["empresa.abrir"].resultado;
+  const um = ficha.eventos[0]!;
+  const e = (id: number, tipo: string) => ({ ...um, id, tipo, texto: `${tipo} ${id}`, automatica: false, audio: null, anexo: null });
+  const muitos = [...Array.from({ length: 8 }, (_, i) => e(100 + i, i % 2 ? "mensagemRecebida" : "mensagemEnviada")), e(200, "nota"), e(201, "nota"), e(202, "etapa")];
+  respostas["empresa.abrir"] = { ...ficha, eventos: muitos.slice(1) };
+  await ir("Empresas");
+  fireEvent.click(await screen.findByRole("button", { name: "Pão Bom" }));
+  const historico = within(await screen.findByRole("region", { name: "Histórico" }));
+  expect(historico.queryByRole("button", { name: /^Tudo/ })).toBeNull();
+
+  respostas["empresa.abrir"] = { ...ficha, eventos: muitos };
+  escrever("O que aconteceu", "Primeiro");
+  fireEvent.click(historico.getByRole("button", { name: /^Registrar/ }));
+  fireEvent.click(await historico.findByRole("button", { name: "Notas 2" }));
+  expect(historico.getAllByRole("listitem").length).toBe(2);
+  expect(historico.queryByRole("button", { name: /^Ligações/ })).toBeNull();
+
+  escrever("O que aconteceu", "Outro");
+  fireEvent.click(historico.getByRole("button", { name: /^Registrar/ }));
+  await waitFor(() => expect(historico.getAllByRole("listitem").length).toBe(11));
+  expect(historico.getByRole("button", { name: "Tudo 11" }).getAttribute("aria-pressed")).toBe("true");
+});
+
 test("o histórico corrige a resposta automática e apaga pelo menu", async () => {
   const ficha = contrato["empresa.abrir"].resultado;
   respostas["empresa.abrir"] = { ...ficha, eventos: [
@@ -539,7 +563,9 @@ test("o caminho da campanha mostra cada empresa em um lugar só", async () => {
   const e = (id: number, empresa: string, mais: object) => ({ ...uma, id, empresaId: id, empresa, ...mais });
   respostas["campanha.empresas"] = [
     e(1, "Espera a primeira", {}),
-    e(2, "Falta confirmar", { passo: 2, estado: "aberto" }),
+    e(2, "Falta confirmar", { passo: 2, estado: "aberto", pendencia: "confirmar" }),
+    e(10, "Sem número", { estado: "cancelado", motivo: "sem WhatsApp", pendencia: "semNumero" }),
+    e(11, "Saindo agora", { passo: 2, estado: "aberto" }),
     e(3, "Respondeu e parou", { passo: 2, estado: "cancelado", motivo: "respondeu", respondeu: true }),
     e(4, "Respondeu no fim", { passo: 2, estado: "enviado", enviadoEm: "2026-12-23T12:00:00Z", respondeu: true }),
     e(5, "Aberta e respondida", { passo: 2, estado: "aberto", motivo: "respondeu", respondeu: true }),
@@ -557,7 +583,12 @@ test("o caminho da campanha mostra cada empresa em um lugar só", async () => {
     return empresas;
   };
   expect(await quais("Primeira mensagem: 1 empresa esperando a vez")).toEqual(["Espera a primeira"]);
-  expect(await quais("Retorno 1: 2 empresas esperando a vez")).toEqual(["Falta confirmar", "Volta a receber"]);
+  expect(await quais("Retorno 1: 2 empresas esperando a vez")).toEqual(["Saindo agora", "Volta a receber"]);
+  expect(await quais("Retorno 1: 1 empresa precisa de você")).toEqual(["Falta confirmar"]);
+  screen.getByRole("button", { name: "Conferir Falta confirmar em Hoje" });
+  expect(await quais("Primeira mensagem: 1 empresa precisa de você")).toEqual(["Sem número"]);
+  clicar("Pôr outro número em Sem número");
+  await waitFor(() => expect(enviados("empresa.abrir")).toContainEqual({ id: 10 }));
   expect(await quais("Fim, sem resposta: 1 empresa")).toEqual(["Recebeu tudo"]);
   expect(await quais("Se responder, em qualquer passo: 3 empresas")).toEqual(["Respondeu e parou", "Respondeu no fim", "Aberta e respondida"]);
   expect(await quais("Pararam antes do fim: 2 empresas")).toEqual(["Pediu para parar", "Tirada"]);
@@ -565,6 +596,15 @@ test("o caminho da campanha mostra cada empresa em um lugar só", async () => {
   screen.getByText("Sem resposta em 2 dias, vem o Retorno 1");
   clicar("Tirada");
   await waitFor(() => expect(enviados("empresa.abrir")).toContainEqual({ id: 8 }));
+});
+
+test("o caminho avisa que o envio parou e leva às mensagens de Hoje", async () => {
+  respostas["aparelho.abrir"] = { ...contrato["aparelho.abrir"].resultado, conexao: "conectado", travado: "3 envios seguidos falharam" };
+  await ir("Campanhas");
+  fireEvent.click(await screen.findByRole("tab", { name: "Caminho" }));
+  screen.getByText(/Motivo: 3 envios seguidos falharam\. As mensagens continuam na fila/);
+  clicar("Ver em Hoje");
+  await screen.findByRole("heading", { name: "Hoje" });
 });
 
 test("quem pediu para parar perde os botões de mensagem", async () => {

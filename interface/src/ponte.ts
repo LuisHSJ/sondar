@@ -496,6 +496,8 @@ export interface NaCampanha {
   dia: string;
   enviadoEm: string | null;
   respondeu: boolean;
+  /** O que só a pessoa resolve: dizer se a mensagem saiu, ou dar um número com WhatsApp. */
+  pendencia: "confirmar" | "semNumero" | null;
 }
 
 export interface Candidata {

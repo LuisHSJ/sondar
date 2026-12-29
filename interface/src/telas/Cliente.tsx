@@ -25,6 +25,16 @@ const TIPOS: readonly { id: TipoManual; nome: string; dica: string }[] = [
 ];
 
 const ORIGENS = { manual: "Cadastro manual", planilha: "Planilha", receita: "Receita Federal", maps: "Google Maps" } as const;
+/** O que dá para separar no histórico. O que o app anota sozinho só aparece em Tudo. */
+const SEPARAR: readonly { nome: string; tipos: readonly Evento["tipo"][] }[] = [
+  { nome: "Mensagens", tipos: ["mensagemRecebida", "mensagemEnviada"] },
+  { nome: "Ligações", tipos: ["ligacao"] },
+  { nome: "Reuniões", tipos: ["reuniao"] },
+  { nome: "E-mails", tipos: ["email"] },
+  { nome: "Notas", tipos: ["nota"] },
+];
+/** Até aqui, dá para achar com os olhos. */
+const POUCOS_REGISTROS = 10;
 const manual = (tipo: Evento["tipo"]) => TIPOS.some((t) => t.id === tipo);
 
 type Aberta =
@@ -62,6 +72,8 @@ export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
   const [janela, setJanela] = useState<Aberta | null>(null);
   // Cada clique em Ligar deixa o registro pronto para contar como foi a ligação.
   const [ligou, setLigou] = useState(0);
+  /** O tipo à mostra no histórico. Sem nenhum, aparece tudo. */
+  const [so, setSo] = useState<string | null>(null);
   const tentar = useTentar();
   const fechar = () => setJanela(null);
   const etapas = funil.dados?.etapas ?? [];
@@ -196,13 +208,12 @@ export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
         </div>
         <section aria-label="Histórico">
           <h2 className="ficha-titulo">Histórico</h2>
-          <Registro empresaId={id} ligou={ligou} mudou={recarregar} anotando={anotando} />
-          <ol className="historico">
-            {ficha.eventos.map((e) => (
-              <Registrado key={`${e.tipo}-${e.id}`} evento={e} empresa={d.nome} apagar={() => setJanela({ tipo: "apagarEvento", evento: e })}
-                  automatica={() => void tentar(() => pedir("evento.marcarAutomatica", { id: e.id, automatica: !e.automatica })).then(recarregar)} />
-            ))}
-          </ol>
+          {/* O registro novo aparece sempre, mesmo que o filtro fosse de outro tipo. */}
+          <Registro empresaId={id} ligou={ligou} mudou={() => { setSo(null); return recarregar(); }} anotando={anotando} />
+          <Historico eventos={ficha.eventos} so={so} separar={setSo} linha={(e) => (
+            <Registrado key={`${e.tipo}-${e.id}`} evento={e} empresa={d.nome} apagar={() => setJanela({ tipo: "apagarEvento", evento: e })}
+              automatica={() => void tentar(() => pedir("evento.marcarAutomatica", { id: e.id, automatica: !e.automatica })).then(recarregar)} />
+          )} />
         </section>
       </div>
 
@@ -264,6 +275,27 @@ function NaCampanha({ campanha: c, empresa, mudou }: { campanha: Ficha["campanha
       <span className="crescer"><span className="forte">{c.campanha}</span><small>{passo(c)}, {quandoSai}</small></span>
       <button type="button" className="link" aria-label={`Tirar da campanha ${c.campanha}`} onClick={() => void tirar()}>Tirar</button>
     </div>
+  );
+}
+
+function Historico({ eventos, so, separar, linha }: { eventos: Evento[]; so: string | null; separar: (nome: string | null) => void; linha: (e: Evento) => ReactNode }) {
+  const grupos = SEPARAR.map(({ nome, tipos }) => ({ nome, quais: eventos.filter((e) => tipos.includes(e.tipo)) })).filter((g) => g.quais.length > 0);
+  const filtra = eventos.length > POUCOS_REGISTROS && grupos.length > 1;
+  // Se o último do tipo foi apagado, volta a aparecer tudo.
+  const atual = filtra ? grupos.find((g) => g.nome === so) : undefined;
+  const opcao = (nome: string, quantos: number, valor: string | null) => (
+    <button key={nome} type="button" className="botao pequeno" aria-pressed={(atual?.nome ?? null) === valor} onClick={() => separar(valor)}>{nome} <span>{quantos}</span></button>
+  );
+  return (
+    <>
+      {filtra && (
+        <div className="historico-separar" role="group" aria-label="Mostrar no histórico">
+          {opcao("Tudo", eventos.length, null)}
+          {grupos.map((g) => opcao(g.nome, g.quais.length, g.nome))}
+        </div>
+      )}
+      <ol className="historico">{(atual?.quais ?? eventos).map(linha)}</ol>
+    </>
   );
 }
 
@@ -451,7 +483,11 @@ function FormCanal({ canal, empresaId, contatos, mudou, aoFechar }: {
       }}
     >
       <Escolha rotulo="Tipo" valor={tipo} opcoes={[{ id: "telefone", nome: "Telefone" }, { id: "email", nome: "E-mail" }]} mudar={setTipo} />
-      <Campo rotulo={tipo === "telefone" ? "Número com DDD" : "E-mail"} tipo={tipo === "telefone" ? "tel" : "email"} valor={valor} mudar={setValor} foco />
+      <Campo rotulo={tipo === "telefone" ? "Número com DDD" : "E-mail"} tipo={tipo === "telefone" ? "tel" : "email"} valor={valor} foco mudar={(v) => {
+        setValor(v);
+        // O que se sabia era do número anterior.
+        if (estado === "semWhatsapp") setEstado("provavel");
+      }} />
       {contatos.length > 0 && (
         <div className="campo-bloco">
           <label htmlFor="pessoa-canal">De quem é</label>

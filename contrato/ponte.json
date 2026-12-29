@@ -1218,7 +1218,8 @@
         "motivo": null,
         "dia": "2026-12-23",
         "enviadoEm": null,
-        "respondeu": false
+        "respondeu": false,
+        "pendencia": null
       },
       {
         "id": 4,
@@ -1229,7 +1230,8 @@
         "motivo": "respondeu",
         "dia": "2026-12-25",
         "enviadoEm": null,
-        "respondeu": true
+        "respondeu": true,
+        "pendencia": null
       }
     ]
   },

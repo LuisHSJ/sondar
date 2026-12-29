@@ -158,8 +158,12 @@ pub fn salvar_canal(c: &Connection, id: Option<i64>, novo: &NovoCanal) -> Result
             params![novo.empresa_id, novo.contato_id, tipo, valor, estado],
         )?;
     }
-    if fila::destino(c, novo.empresa_id)? != antes {
+    let destino = fila::destino(c, novo.empresa_id)?;
+    if destino != antes {
         fila::mudou_o_telefone(c, novo.empresa_id)?;
+    }
+    if antes.is_none() && destino.is_some() {
+        fila::ganhou_numero(c, novo.empresa_id)?;
     }
     bloqueios::ao_ganhar_canal(c, novo.empresa_id, &valor)?;
     indexar(c, novo.empresa_id)

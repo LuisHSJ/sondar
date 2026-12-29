@@ -111,6 +111,8 @@ pub struct NaCampanha {
     pub dia: String,
     pub enviado_em: Option<String>,
     pub respondeu: bool,
+    /// O que só a pessoa resolve: "confirmar" se a mensagem saiu, ou "semNumero" para tentar.
+    pub pendencia: Option<String>,
 }
 
 pub fn motivos(json: Option<String>) -> Vec<Motivo> {
@@ -268,12 +270,14 @@ pub fn do_dia(c: &Connection, hoje: NaiveDate, limite: u32, negocio: &str) -> Re
 pub fn da_campanha(c: &Connection, campanha: i64) -> Result<Vec<NaCampanha>> {
     listar(
         c,
-        "SELECT f.id, e.id, e.nome, f.passo, f.estado, f.motivo, f.dia, f.enviado_em,
+        &format!("SELECT f.id, e.id, e.nome, f.passo, f.estado, f.motivo, f.dia, f.enviado_em,
             EXISTS (SELECT 1 FROM eventos v JOIN fila x ON x.empresa_id = v.empresa_id AND x.campanha_id = f.campanha_id
-                WHERE v.empresa_id = e.id AND v.tipo = 'mensagemRecebida' AND v.automatica = 0 AND x.estado = 'enviado' AND v.em >= x.enviado_em)
+                WHERE v.empresa_id = e.id AND v.tipo = 'mensagemRecebida' AND v.automatica = 0 AND x.estado = 'enviado' AND v.em >= x.enviado_em),
+            CASE WHEN f.estado = 'aberto' AND f.saida IS NOT 'enviando' THEN 'confirmar'
+                WHEN (f.estado = 'rascunho' OR f.estado = 'cancelado' AND f.motivo = '{SEM_WHATSAPP}') AND e.bloqueada_em IS NULL AND ({MELHOR_CANAL}) IS NULL THEN 'semNumero' END
          FROM fila f JOIN empresas e ON e.id = f.empresa_id
          WHERE f.campanha_id = ?1 AND f.passo = (SELECT max(passo) FROM fila WHERE campanha_id = ?1 AND empresa_id = e.id)
-         ORDER BY f.estado NOT IN ('rascunho', 'aberto'), f.dia, e.nome_normal, f.id",
+         ORDER BY f.estado NOT IN ('rascunho', 'aberto'), f.dia, e.nome_normal, f.id"),
         [campanha],
         |l| {
             Ok(NaCampanha {
@@ -286,6 +290,7 @@ pub fn da_campanha(c: &Connection, campanha: i64) -> Result<Vec<NaCampanha>> {
                 dia: l.get(6)?,
                 enviado_em: l.get(7)?,
                 respondeu: l.get(8)?,
+                pendencia: l.get(9)?,
             })
         },
     )
@@ -697,6 +702,17 @@ pub fn devolver(c: &Connection, empresa: i64, motivo: &str) -> Result<()> {
     Ok(())
 }
 
+/// A pessoa deu um número a quem não tinha nenhum com WhatsApp: a mensagem que parou por isso volta para a fila.
+pub fn ganhou_numero(c: &Connection, empresa: i64) -> Result<()> {
+    devolver(c, empresa, SEM_WHATSAPP)?;
+    // Ela guardava o número que não serviu.
+    c.execute(
+        "UPDATE fila SET canal_id = NULL WHERE empresa_id = ?1 AND estado = 'rascunho' AND canal_id IN (SELECT id FROM canais_contato WHERE estado = 'semWhatsapp')",
+        [empresa],
+    )?;
+    Ok(())
+}
+
 /// A resposta era automática: o negócio volta à etapa em que estava, e o retorno que ela cancelou volta a valer, se ninguém respondeu de verdade depois do envio.
 pub fn voltar_a_esperar(c: &Connection, empresa: i64) -> Result<()> {
     negocios::nao_conversando(c, empresa)?;
@@ -894,6 +910,46 @@ mod testes {
         assert_eq!(da_campanha(c, k).unwrap()[0].motivo.as_deref(), Some("sem WhatsApp"));
         desfazer(c, id).unwrap();
         assert_eq!(itens(c)[0].telefone.as_deref(), Some("556233331234"));
+    }
+
+    #[test]
+    fn numero_novo_na_ficha_devolve_a_empresa_a_campanha() {
+        let (_d, b) = banco();
+        let c = b.conexao();
+        let (k, e) = cenario(&b);
+        let pendencia = || da_campanha(c, k).unwrap()[0].pendencia.clone();
+        assert_eq!(pendencia(), None);
+        let id = itens(c)[0].id;
+        abrir(c, id, "Oi", hoje(), 20).unwrap();
+        assert_eq!(pendencia().as_deref(), Some("confirmar"));
+        c.execute("UPDATE fila SET saida = 'enviando' WHERE id = ?1", [id]).unwrap();
+        assert_eq!(pendencia(), None, "ainda está saindo");
+        assert!(sem_whatsapp(c, id).unwrap() && !sem_whatsapp(c, id).unwrap());
+        assert_eq!(pendencia().as_deref(), Some("semNumero"));
+        assert!(itens(c).is_empty());
+
+        com_fone(c, e, "62 98888-1234");
+        let i = &itens(c)[0];
+        assert_eq!((i.id, i.telefone.as_deref(), i.aprovada, pendencia()), (id, Some("5562988881234"), false, None));
+    }
+
+    #[test]
+    fn numero_novo_nao_devolve_quem_pediu_para_parar_ou_respondeu() {
+        for bloqueou in [true, false] {
+            let (_d, b) = banco();
+            let c = b.conexao();
+            let (k, e) = cenario(&b);
+            let id = itens(c)[0].id;
+            assert!(sem_whatsapp(c, id).unwrap() && !sem_whatsapp(c, id).unwrap());
+            if bloqueou {
+                c.execute("UPDATE empresas SET bloqueada_em = ?2 WHERE id = ?1", params![e, agora()]).unwrap();
+                assert_eq!(da_campanha(c, k).unwrap()[0].pendencia, None);
+            } else {
+                anotar(c, e, None, "mensagemRecebida", "Oi").unwrap();
+            }
+            com_fone(c, e, "62 98888-1234");
+            assert!(itens(c).is_empty());
+        }
     }
 
     #[test]
