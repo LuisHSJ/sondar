@@ -519,7 +519,9 @@ export interface EtapaBusca {
 export interface Busca {
   id: number;
   ramo: string;
+  /** "Goiânia, GO" ou "Brasil inteiro". */
   cidade: string;
+  paisInteiro: boolean;
   em: string;
   rodando: boolean;
   andamento: { receita: EtapaBusca; maps: EtapaBusca; sites: EtapaBusca };

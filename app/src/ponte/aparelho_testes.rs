@@ -691,10 +691,11 @@ fn o_freio_para_o_automatico_e_deixa_enviar_uma_por_uma() {
     assert_eq!(enviadas(&f).len(), 1);
 
     // Quem leu e ligou de novo não para outra vez pelas mesmas empresas.
-    // O retorno vence no mesmo dia, seja qual for o dia da semana em que o teste roda.
-    p.banco.conexao().execute("UPDATE fila SET dia = ?1 WHERE estado = 'rascunho'", [quando.date().to_string()]).unwrap();
+    // O retorno vai para quem recebeu agora há pouco, e a mesma empresa não recebe duas no mesmo dia: ele vence em outro.
+    let outro_dia = Ajustes::default().proximo(quando + Tempo::days(1), None, false, false).unwrap();
+    p.banco.conexao().execute("UPDATE fila SET dia = ?1 WHERE estado = 'rascunho'", [outro_dia.date().to_string()]).unwrap();
     certo(&mut p, "aparelho.ligarEnvio", json!({ "ligar": true }));
-    p.tocar(quando + Tempo::minutes(30));
+    p.tocar(outro_dia);
     let tela = na_tela(&mut p);
     assert_eq!((enviadas(&f).len(), &tela["ligado"], &tela["travado"]), (2, &json!(true), &Value::Null));
     certo(&mut p, "aparelho.ligarEnvio", json!({ "ligar": false }));

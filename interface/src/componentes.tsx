@@ -152,7 +152,7 @@ export function Formulario({ titulo, botao, falta, perigo, larga, naPonta, envia
   );
 }
 
-export function Campo({ rotulo, valor, mudar, dica, foco, tipo = "text", ajuda, erro, opcoes, nenhuma, limite = 300 }: {
+export function Campo({ rotulo, valor, mudar, dica, foco, tipo = "text", ajuda, erro, opcoes, nenhuma, descrito, limite = 300 }: {
   rotulo: string;
   valor: string;
   mudar: (valor: string) => void;
@@ -165,6 +165,8 @@ export function Campo({ rotulo, valor, mudar, dica, foco, tipo = "text", ajuda, 
   opcoes?: readonly string[];
   /** O que dizer quando nenhuma sugestão bate. Sem isto, a lista só não aparece. */
   nenhuma?: string;
+  /** O `id` de um texto fora do campo que o explica. */
+  descrito?: string;
   limite?: number;
 }) {
   const id = useId();
@@ -182,7 +184,7 @@ export function Campo({ rotulo, valor, mudar, dica, foco, tipo = "text", ajuda, 
         maxLength={limite}
         autoComplete="off"
         aria-invalid={erro ? true : undefined}
-        aria-describedby={erro || ajuda ? `${id}-ajuda` : undefined}
+        aria-describedby={[(erro || ajuda) && `${id}-ajuda`, descrito].filter(Boolean).join(" ") || undefined}
         {...sugestoes.campo}
         onChange={(e) => {
           mudar(e.target.value);

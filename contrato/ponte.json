@@ -3,7 +3,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "1.0.0",
+      "versao": "1.1.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -131,7 +131,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "1.0.0",
+      "versao": "1.1.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -1419,6 +1419,7 @@
           "id": 1,
           "ramo": "Clínicas odontológicas",
           "cidade": "Goiânia, GO",
+          "paisInteiro": false,
           "em": "2026-12-23T12:00:00Z",
           "rodando": true,
           "andamento": {
@@ -1531,6 +1532,7 @@
         "id": 1,
         "ramo": "Clínicas odontológicas",
         "cidade": "Goiânia, GO",
+        "paisInteiro": false,
         "em": "2026-12-23T12:00:00Z",
         "rodando": true,
         "andamento": {

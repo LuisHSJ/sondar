@@ -149,10 +149,10 @@ function MapaLigado({
     colocar(true);
   }, [grupos, consultando, raio, colocar]);
 
-  const centro = useRef(paraMundo(busca.centro));
+  const comeco = useRef({ ...paraMundo(busca.centro), z: busca.paisInteiro ? 4 : 12 });
   useLayoutEffect(() => {
     const r = raiz.current!;
-    const d = desenho.current = new Desenho(tela.current!, { ...centro.current, z: 12 }, true, (parou) => {
+    const d = desenho.current = new Desenho(tela.current!, comeco.current, true, (parou) => {
       colocar(false);
       if (parou) setZ(d.vista.z);
     }, setSemRuas);

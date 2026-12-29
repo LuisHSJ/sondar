@@ -40,6 +40,8 @@ pub struct Registro {
     pub endereco: Option<String>,
     pub cep: Option<String>,
     pub posicao: Option<Posicao>,
+    /// Só na busca pelo Brasil inteiro. Nas outras, é a cidade da busca.
+    pub cidade: Option<lugares::Cidade>,
     pub telefones: Vec<String>,
     pub emails: Vec<String>,
     pub nota_google: Option<f64>,

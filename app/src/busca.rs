@@ -68,6 +68,7 @@ pub type Enviar = Arc<dyn Fn(Novidade) + Send + Sync>;
 struct Atual {
     vez: u64,
     id: i64,
+    ramo: Ramo,
     cidade: Cidade,
     genericas: Vec<String>,
     parar: Arc<Parada>,
@@ -86,13 +87,13 @@ impl Buscador {
         Self { rede, enviar, vez: 0, atual: None }
     }
 
-    /// Começa e devolve o id. Uma busca por vez.
+    /// Começa e devolve o id. Uma busca por vez. Sem cidade, busca no Brasil inteiro.
     pub fn iniciar(&mut self, banco: &mut Banco, ramo: &str, cidade: &str, com_maps: bool) -> Result<i64> {
         if self.atual.is_some() {
             bail!("já há uma busca em andamento. Espere terminar ou pare antes de começar outra");
         }
         let ramo = ramos::entender(ramo).map_err(anyhow::Error::msg)?;
-        let cidade = lugares::achar(cidade).map_err(anyhow::Error::msg)?;
+        let cidade = lugares::onde(cidade).map_err(anyhow::Error::msg)?;
         if ramo.cnaes.is_empty() && !com_maps {
             bail!("a Receita não reconhece esse ramo, e o Google Maps está desligado. Escolha um ramo da lista");
         }
@@ -113,8 +114,8 @@ impl Buscador {
             Some(antes) => {
                 const DE_ANTES: &str = "o Google Maps foi consultado há menos de 7 dias, e o app usa aquele resultado";
                 // Se faltaram empresas daquela vez, o aviso continua.
-                let parcial = antes.mensagem.as_deref().is_some_and(|m| m.starts_with(maps::TETO));
-                Etapa { mensagem: Some(if parcial { format!("{}. O Maps foi consultado há menos de 7 dias", maps::TETO) } else { DE_ANTES.into() }), ..antes }
+                let parcial = antes.mensagem.as_deref().and_then(maps::parcial);
+                Etapa { mensagem: Some(parcial.map_or_else(|| DE_ANTES.into(), |p| format!("{p}. O Maps foi consultado há menos de 7 dias"))), ..antes }
             }
             None => {
                 faltam.push(Fonte::Maps);
@@ -130,7 +131,7 @@ impl Buscador {
             self.consultar(*fonte, &ramo, &cidade, orcamento, &parar)?;
         }
         self.atual =
-            Some(Atual { vez: self.vez, id, genericas: achados::genericas(&ramo, &cidade), cidade, parar, faltam });
+            Some(Atual { vez: self.vez, id, genericas: achados::genericas(&ramo, &cidade), ramo, cidade, parar, faltam });
         self.ver_sites(banco)?;
         Ok(id)
     }
@@ -186,7 +187,10 @@ impl Buscador {
                 banco.escrever(|c| {
                     let mut novas = 0;
                     for r in &empresas {
-                        let achado = achados::guardar(c, fonte, r, &a.cidade, &a.genericas, pesos)?;
+                        let achado = match &r.cidade {
+                            Some(dela) => achados::guardar(c, fonte, r, dela, &achados::genericas(&a.ramo, dela), pesos)?,
+                            None => achados::guardar(c, fonte, r, &a.cidade, &a.genericas, pesos)?,
+                        };
                         buscas::ligar(c, a.id, achado)?;
                         novas += 1;
                     }
@@ -333,6 +337,29 @@ mod testes {
         assert_eq!((r.total, r.andamento.maps.estado), (3, Estado::Pronta));
         assert_eq!(buscas::consultas_na_hora(db.conexao()).unwrap(), 1);
         assert_eq!(buscas::todas(db.conexao()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn sem_cidade_busca_no_brasil_inteiro() {
+        let (_d, mut db) = banco();
+        let mut pagina: serde_json::Value = serde_json::from_str(RECEITA).unwrap();
+        for e in pagina["data"].as_array_mut().unwrap() {
+            e["codigo_municipio_ibge"] = 5_208_707.into();
+        }
+        let (mut b, recebe) = preparar(move |e, _| if e.contains("minhareceita") { Ok(resposta(200, e, &pagina.to_string())) } else { internet(e) });
+        let id = b.iniciar(&mut db, "dentista", "", true).unwrap();
+        let r = ate_o_fim(&mut b, &mut db, &recebe, id);
+        // As duas fontes se juntam pela cidade de cada empresa. A da cidade vizinha também entra.
+        assert_eq!((r.total, r.cidade.as_str(), r.pais_inteiro, r.areas.len()), (4, "Brasil inteiro", true, 27));
+        let sem: i64 = db.conexao().query_row("SELECT count(*) FROM achados WHERE uf = '' OR cidade = 'Brasil inteiro'", [], |l| l.get(0)).unwrap();
+        assert_eq!(sem, 0, "cada uma fica com a cidade dela");
+
+        // "Buscar de novo" manda o nome que está na tela. O resultado do Google é reaproveitado, com o aviso.
+        assert_eq!(b.iniciar(&mut db, "dentista", &r.cidade, true).unwrap(), id);
+        let r = ate_o_fim(&mut b, &mut db, &recebe, id);
+        assert!(r.andamento.maps.mensagem.unwrap().starts_with(maps::TETO_NO_PAIS));
+        assert_eq!((r.total, buscas::consultas_na_hora(db.conexao()).unwrap()), (4, 27));
+        assert_ne!(b.iniciar(&mut db, "dentista", "Goiânia, GO", true).unwrap(), id, "a da cidade é outra busca");
     }
 
     #[test]

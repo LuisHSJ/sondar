@@ -74,7 +74,9 @@ impl Etapa {
 pub struct Busca {
     pub id: i64,
     pub ramo: String,
+    /// "Goiânia, GO" ou "Brasil inteiro".
     pub cidade: String,
+    pub pais_inteiro: bool,
     pub em: String,
     pub rodando: bool,
     pub andamento: Andamento,
@@ -103,7 +105,8 @@ fn montar(t: Linha) -> Result<Busca> {
     Ok(Busca {
         id: t.0,
         ramo: ramo.nome,
-        cidade: format!("{}, {}", cidade.nome, cidade.uf),
+        cidade: cidade.rotulo(),
+        pais_inteiro: cidade.pais_inteiro(),
         em: t.3,
         rodando: t.4,
         andamento: serde_json::from_str(&t.5)?,

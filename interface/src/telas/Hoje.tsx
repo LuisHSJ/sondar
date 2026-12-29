@@ -410,7 +410,7 @@ function SemNada({ ir, temNome, voltar }: { ir: (tela: Destino, pagina?: Pagina)
   }
   const temOferta = negocio.produtos.length > 0 || negocio.sobre.trim() !== "";
   const passos: { tela: Destino; nome: string; ajuda: string; feito: boolean }[] = [
-    { tela: "achar", nome: "Ache empresas", ajuda: "Diga o ramo e a cidade. O app busca e dá uma nota para cada uma. Se você já tem uma planilha, importe em Empresas.", feito: empresas.total > 0 },
+    { tela: "achar", nome: "Ache empresas", ajuda: "Diga o ramo e, se quiser, a cidade. O app busca e dá uma nota para cada uma. Se você já tem uma planilha, importe em Empresas.", feito: empresas.total > 0 },
     { tela: "negocio", nome: "Conte o que você vende", ajuda: "O nome do negócio e o que você oferece. É o que a IA usa.", feito: temNome && temOferta },
     campanhas.length > 0
       ? { tela: "campanhas", nome: "Ponha as empresas na campanha", ajuda: `Escolha quem vai receber a mensagem. Elas aparecem aqui${sozinho ? "" : ", para você ler antes"}.`, feito: false }

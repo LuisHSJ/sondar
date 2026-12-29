@@ -28,7 +28,7 @@ struct Andando {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Situacao {
-    /// "falta", "baixando" ou "pronto".
+    /// "falta", "baixando" ou "pronto". No Brasil inteiro não há o que baixar: valem os das cidades que já vieram.
     estado: &'static str,
     baixados: u64,
     /// Zero enquanto o IBGE não diz.
@@ -39,11 +39,12 @@ pub(super) struct Situacao {
 impl Ponte {
     pub(super) fn situacao_dos_ceps(&self, busca: i64) -> Result<Situacao> {
         let c = self.banco.conexao();
-        let cidade = buscas::alvo(c, busca)?.1.codigo;
+        let alvo = buscas::alvo(c, busca)?.1;
+        let cidade = alvo.codigo;
         let andando = self.ceps.andando.as_ref().filter(|a| a.cidade == cidade);
         let bytes = |i: usize| andando.map_or(0, |a| a.bytes[i].load(Ordering::Relaxed));
         Ok(Situacao {
-            estado: if andando.is_some() { "baixando" } else if ceps::tem(c, cidade)? { "pronto" } else { "falta" },
+            estado: if andando.is_some() { "baixando" } else if alvo.pais_inteiro() || ceps::tem(c, cidade)? { "pronto" } else { "falta" },
             baixados: bytes(0),
             bytes: bytes(1),
             erro: self.ceps.erro.as_ref().filter(|e| e.0 == cidade).map(|e| e.1.clone()),
@@ -53,6 +54,7 @@ impl Ponte {
     pub(super) fn baixar_ceps(&mut self, busca: i64) -> Result<()> {
         ensure!(self.ceps.andando.is_none(), "o app já está baixando os endereços de uma cidade. Espere terminar");
         let cidade = buscas::alvo(self.banco.conexao(), busca)?.1;
+        ensure!(!cidade.pais_inteiro(), "os endereços são baixados uma cidade por vez. Busque pela cidade para ver as empresas pelo CEP");
         self.ceps.vez += 1;
         let (parar, bytes) = (Arc::new(Parada::default()), Arc::new([AtomicU64::new(0), AtomicU64::new(0)]));
         self.ceps.andando = Some(Andando { cidade: cidade.codigo, parar: Arc::clone(&parar), bytes: Arc::clone(&bytes) });
@@ -153,6 +155,16 @@ mod testes {
         assert_eq!(avisos.iter().filter(|a| **a).count(), 1);
         assert_eq!(estado(&p), ("pronto", false));
         assert!(!std::fs::read_dir(&p.reais.raiz).unwrap().flatten().any(|a| a.file_name().to_string_lossy().starts_with(PARCIAL)));
+    }
+
+    #[test]
+    fn no_brasil_inteiro_nao_ha_o_que_baixar() {
+        let (_d, mut p) = ponte();
+        let _recebe = preparar(&mut p, vec![]);
+        let brasil = serde_json::to_string(&Cidade::brasil()).unwrap();
+        p.banco.conexao().execute("UPDATE buscas SET cidade = ?1 WHERE id = 1", [brasil]).unwrap();
+        assert_eq!(estado(&p), ("pronto", false));
+        assert!(p.baixar_ceps(1).is_err());
     }
 
     #[test]

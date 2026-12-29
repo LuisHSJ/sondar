@@ -53,7 +53,8 @@ pub enum Proposta {
     #[serde(rename = "propor_adicionar_achados")]
     Achados { achados: Vec<i64>, campanha_id: Option<i64>, #[serde(default)] por_no_funil: bool },
     #[serde(rename = "propor_busca")]
-    Busca { ramo: String, cidade: String },
+    /// Sem cidade, no Brasil inteiro.
+    Busca { ramo: String, #[serde(default)] cidade: String },
     #[serde(rename = "propor_sobre_o_negocio")]
     Sobre { pessoa: Option<String>, sobre: Option<String>, estilo: Option<String> },
     #[serde(rename = "propor_produto")]
@@ -311,9 +312,9 @@ pub fn cartao(c: &Connection, p: &Proposta, preferencias: &Preferencias) -> Resu
         }
         Proposta::Busca { ramo, cidade } => {
             let r = ramos::entender(ramo).map_err(anyhow::Error::msg)?;
-            let l = lugares::achar(cidade).map_err(anyhow::Error::msg)?;
+            let l = lugares::onde(cidade).map_err(anyhow::Error::msg)?;
             let maps = if preferencias.buscar_no_maps { "Receita e Google Maps" } else { "Receita" };
-            Cartao::novo("Buscar empresas").com("Ramo", r.nome).com("Cidade", format!("{}, {}", l.nome, l.uf)).com("Onde", maps)
+            Cartao::novo("Buscar empresas").com("Ramo", r.nome).com("Cidade", l.rotulo()).com("Onde", maps)
         }
         Proposta::Sobre { pessoa, sobre: s, estilo } => {
             let antes = meu_negocio::abrir(c)?;
@@ -752,7 +753,7 @@ pub fn ferramentas() -> Vec<Value> {
             "empresas": ids("ids das empresas, até 60") }), &["campanha_id", "empresas"]),
         f("propor_adicionar_achados", "Propõe levar empresas de uma busca para o cadastro.", json!({ "achados": ids("ids dos achados, até 60"),
             "campanha_id": n("para já entrarem numa campanha"), "por_no_funil": b("criar um negócio para cada uma") }), &["achados"]),
-        f("propor_busca", "Propõe buscar empresas novas na Receita e no Google Maps. Leva alguns minutos.", json!({ "ramo": t("como \"dentistas\""), "cidade": t("como \"Goiânia, GO\"") }), &["ramo", "cidade"]),
+        f("propor_busca", "Propõe buscar empresas novas na Receita e no Google Maps. Leva alguns minutos.", json!({ "ramo": t("como \"dentistas\""), "cidade": t("como \"Goiânia, GO\". Sem ela, busca no Brasil inteiro e traz só uma parte. Só deixe de fora se a pessoa não quiser uma cidade") }), &["ramo"]),
         f("propor_sobre_o_negocio", "Propõe mudar o que a pessoa conta do próprio negócio. Mande só o que muda.", json!({ "pessoa": t("quem assina as mensagens"),
             "sobre": t("o que o negócio faz"), "estilo": t("jeito de escrever") }), &[]),
         f("propor_produto", "Propõe cadastrar um produto ou serviço, ou mudar o que tem o mesmo nome. Só com preço e prazo que a pessoa disse.", json!({ "nome": t("nome"),

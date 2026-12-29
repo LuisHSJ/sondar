@@ -383,6 +383,26 @@ test("buscar envia o ramo e a cidade, e o erro aparece junto do formulário", as
   expect(enviados("achar.iniciar")[1]).toEqual({ ramo: "Padarias", cidade: "Bom Jesus" });
 });
 
+test("sem cidade, a busca é no Brasil inteiro e cada empresa mostra a cidade dela", async () => {
+  const { buscas } = contrato["achar.abrir"].resultado;
+  const lista = contrato["achar.listar"].resultado;
+  const pais = { cidade: "Brasil inteiro", paisInteiro: true, rodando: false };
+  respostas["achar.abrir"] = { ...contrato["achar.abrir"].resultado, buscas: [{ ...buscas[0]!, ...pais }] };
+  respostas["achar.listar"] = { ...lista, busca: { ...lista.busca, ...pais } };
+  await ir("Achar empresas");
+  expect((await screen.findByRole("combobox", { name: "Busca" })).textContent).toContain("Clínicas odontológicas no Brasil inteiro");
+  expect((await screen.findAllByText("Goiânia, GO.")).length).toBe(lista.itens.length);
+  clicar("Nova busca");
+  const explica = () => document.getElementById(screen.getByLabelText("Cidade").getAttribute("aria-describedby")!)!.textContent;
+  expect(explica()).toContain("no Brasil inteiro e traz só uma parte das empresas");
+  escrever("Cidade", "Goiânia, GO");
+  expect(explica()).toContain("Só nessa cidade");
+  escrever("Cidade", "");
+  escrever("Ramo", "Padarias");
+  clicar("Buscar");
+  await waitFor(() => expect(enviados("achar.iniciar")).toEqual([{ ramo: "Padarias", cidade: "" }]));
+});
+
 test("durante uma busca não dá para começar outra, e dá para parar", async () => {
   await ir("Achar empresas");
   fireEvent.click(await screen.findByRole("button", { name: "Parar" }));

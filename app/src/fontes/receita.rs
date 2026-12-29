@@ -5,7 +5,7 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::lugares::Cidade;
+use super::lugares::{self, Cidade};
 use super::{Falha, Fim, Parada, Rede, Registro, Resposta, ramos};
 use crate::crm::texto;
 
@@ -41,6 +41,7 @@ struct Cadastro {
     numero: Option<String>,
     complemento: Option<String>,
     bairro: Option<String>,
+    codigo_municipio_ibge: Option<Value>,
     cep: Option<Value>,
     ddd_telefone_1: Option<String>,
     ddd_telefone_2: Option<String>,
@@ -62,9 +63,10 @@ pub struct Conferencia {
     pub registro: Registro,
 }
 
-/// Lê a cidade inteira, página por página. `receber` ganha só as ativas.
+/// Lê a cidade inteira, ou o que couber do Brasil inteiro, página por página. `receber` ganha só as ativas.
 pub fn buscar(rede: &dyn Rede, cnaes: &[String], cidade: &Cidade, parar: &Parada, mut receber: impl FnMut(Vec<Registro>)) -> Fim {
-    let base = format!("{BASE}/?municipio={}&cnae_fiscal={}&limit={POR_PAGINA}", cidade.codigo, cnaes.join(","));
+    let onde = if cidade.pais_inteiro() { String::new() } else { format!("municipio={}&", cidade.codigo) };
+    let base = format!("{BASE}/?{onde}cnae_fiscal={}&limit={POR_PAGINA}", cnaes.join(","));
     let mut cursor: Option<String> = None;
     let mut recomecos = 0;
     let mut lidas = 0;
@@ -92,7 +94,15 @@ pub fn buscar(rede: &dyn Rede, cnaes: &[String], cidade: &Cidade, parar: &Parada
         };
         lidas += 1;
         let cheia = pagina.data.len() >= POR_PAGINA;
-        receber(pagina.data.into_iter().filter(|c| c.situacao_cadastral == Some(2)).filter_map(registro).collect());
+        receber(pagina.data.into_iter().filter(|c| c.situacao_cadastral == Some(2)).filter_map(|c| {
+            if !cidade.pais_inteiro() {
+                return registro(c);
+            }
+            // Quem está no exterior não tem cidade daqui.
+            let codigo = c.codigo_municipio_ibge.as_ref()?.as_u64()?;
+            let dela = lugares::pelo_codigo(u32::try_from(codigo).ok()?)?;
+            Some(Registro { cidade: Some(dela.clone()), ..registro(c)? })
+        }).collect());
         cursor = pagina.cursor.and_then(|c| match c {
             Value::String(s) if !s.is_empty() => Some(s),
             Value::Number(n) => Some(n.to_string()),
@@ -101,6 +111,9 @@ pub fn buscar(rede: &dyn Rede, cnaes: &[String], cidade: &Cidade, parar: &Parada
         if !cheia || cursor.is_none() {
             return Fim::Completa;
         }
+    }
+    if cidade.pais_inteiro() {
+        return Fim::Teto(format!("o Brasil tem mais de {} cadastros nesse ramo. O app leu essa parte, de vários estados. Para ver tudo de um lugar, busque pela cidade", PAGINAS * POR_PAGINA));
     }
     Fim::Teto(format!("a cidade tem mais de {} cadastros nesse ramo. O app leu essa parte", PAGINAS * POR_PAGINA))
 }
@@ -295,6 +308,19 @@ mod testes {
         assert_eq!(sem_documento("ANA DE LIMA ***13641***"), "ANA DE LIMA");
         assert_eq!((r[1].nome.as_str(), r[1].porte.as_deref()), ("Carla Dias", Some("MEI")));
         assert_eq!(r[1].socios, ["Carla Dias"]);
+    }
+
+    #[test]
+    fn no_brasil_inteiro_cada_empresa_vem_com_a_cidade_dela() {
+        let mut pagina: Value = serde_json::from_str(PAGINA).unwrap();
+        pagina["data"][0]["codigo_municipio_ibge"] = 5_201_405.into();
+        pagina["data"][1]["codigo_municipio_ibge"] = Value::Null;
+        let rede = RedeFalsa::nova(move |e, _| Ok(resposta(200, e, &pagina.to_string())));
+        let mut todos = vec![];
+        let fim = buscar(&rede, &["8630504".into()], &Cidade::brasil(), &Parada::default(), |r| todos.extend(r));
+        assert_eq!(rede.pedidos.into_inner().unwrap(), ["https://minhareceita.org/?cnae_fiscal=8630504&limit=1000"]);
+        let cidades: Vec<_> = todos.iter().map(|r| r.cidade.as_ref().unwrap().rotulo()).collect();
+        assert_eq!((fim, cidades), (Fim::Completa, vec!["Aparecida de Goiânia, GO".to_owned()]), "sem cidade conhecida, fica de fora");
     }
 
     #[test]

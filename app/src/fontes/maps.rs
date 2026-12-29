@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::lugares::Cidade;
+use super::lugares::{self, Cidade};
 use super::{Destino, Falha, Fim, Parada, Posicao, Rede, Registro, classificar, decodificar, na_consulta, receita};
 use crate::crm::texto::{self, normalizar};
 
@@ -26,6 +26,14 @@ const VALE_A_PENA: usize = 3;
 /// O fim de uma busca que usou todas as consultas dela. Repetir faria as mesmas consultas, nos mesmos lugares.
 pub const TETO: &str = "o Google Maps mostrou só uma parte: o app olha até um limite de lugares por busca. Para achar mais, tente outro nome para o ramo";
 
+/// O mesmo, na busca pelo Brasil inteiro.
+pub const TETO_NO_PAIS: &str = "no Brasil inteiro, o Google Maps mostra só uma parte: o app olha o centro das capitais. Para ver mais, busque pela cidade";
+
+/// O aviso de que faltaram empresas, se a mensagem começa por um deles.
+pub fn parcial(mensagem: &str) -> Option<&'static str> {
+    [TETO, TETO_NO_PAIS].into_iter().find(|t| mensagem.starts_with(t))
+}
+
 pub struct Progresso {
     pub consultas: u32,
     /// O ponto da cidade que foi consultado.
@@ -35,36 +43,22 @@ pub struct Progresso {
 
 /// Começa no centro e vai se espalhando enquanto aparecem empresas novas da cidade.
 pub fn buscar(rede: &dyn Rede, termo: &str, cidade: &Cidade, orcamento: u32, parar: &Parada, mut receber: impl FnMut(Progresso)) -> Fim {
+    if cidade.pais_inteiro() {
+        return nas_capitais(rede, termo, orcamento, parar, receber);
+    }
     let mut vistos: HashSet<String> = HashSet::new();
     let mut pontos = VecDeque::from([(0_i32, 0_i32)]);
     let mut marcados = HashSet::from([(0, 0)]);
-    let mut consultas = 0;
-    let orcamento = orcamento.min(POR_BUSCA);
-    if orcamento == 0 {
-        return Fim::Falhou("o limite de consultas por hora ao Google foi atingido. Tente de novo mais tarde".into());
-    }
+    let mut consultas = Consultas { rede, termo, orcamento, feitas: 0, parar, teto: TETO };
     while let Some((x, y)) = pontos.pop_front() {
         let lat = cidade.lat + f64::from(y) * PASSO;
         let lon = cidade.lon + f64::from(x) * PASSO / cidade.lat.to_radians().cos().max(0.2);
         let mut novas_do_ponto = 0;
         for pagina in 0..PAGINAS {
-            if consultas >= orcamento {
-                if orcamento == POR_BUSCA {
-                    return Fim::Teto(TETO.into());
-                }
-                return Fim::Limite("pode haver mais empresas: a busca parou no limite de consultas por hora ao Google. Busque de novo daqui a uma hora".into());
-            }
-            if consultas > 0 {
-                rede.esperar(PAUSA, parar);
-            }
-            if parar.pedida() {
-                return Fim::Parada;
-            }
-            let lugares = match consultar(rede, termo, lat, lon, pagina * POR_PAGINA, !vistos.is_empty()) {
+            let lugares = match consultas.fazer(lat, lon, pagina, !vistos.is_empty()) {
                 Ok(l) => l,
-                Err(m) => return Fim::Falhou(m),
+                Err(fim) => return fim,
             };
-            consultas += 1;
             let recebidas = lugares.len();
             let novas: Vec<Registro> = lugares
                 .into_iter()
@@ -73,7 +67,7 @@ pub fn buscar(rede: &dyn Rede, termo: &str, cidade: &Cidade, orcamento: u32, par
                 .collect();
             let quantas = novas.len();
             novas_do_ponto += quantas;
-            receber(Progresso { consultas, area: Posicao { lat, lon }, empresas: novas });
+            receber(Progresso { consultas: consultas.feitas, area: Posicao { lat, lon }, empresas: novas });
             if recebidas < POR_PAGINA || quantas == 0 {
                 break;
             }
@@ -89,8 +83,76 @@ pub fn buscar(rede: &dyn Rede, termo: &str, cidade: &Cidade, orcamento: u32, par
     Fim::Completa
 }
 
+/// Sem cidade: a primeira página de cada capital e depois as seguintes, para nenhum estado ficar de fora.
+fn nas_capitais(rede: &dyn Rede, termo: &str, orcamento: u32, parar: &Parada, mut receber: impl FnMut(Progresso)) -> Fim {
+    let mut vistos: HashSet<String> = HashSet::new();
+    let mut capitais: Vec<&Cidade> = lugares::capitais().collect();
+    let mut consultas = Consultas { rede, termo, orcamento, feitas: 0, parar, teto: TETO_NO_PAIS };
+    for pagina in 0..PAGINAS {
+        let mut com_mais = vec![];
+        for capital in capitais {
+            let achados = match consultas.fazer(capital.lat, capital.lon, pagina, !vistos.is_empty()) {
+                Ok(l) => l,
+                Err(fim) => return fim,
+            };
+            let cheia = achados.len() >= POR_PAGINA;
+            let novas: Vec<Registro> = achados
+                .into_iter()
+                .filter_map(|l| {
+                    // A cidade vizinha também serve. A que não existe no Brasil, não.
+                    let dela = lugares::pelo_nome(&l.cidade, l.uf.as_deref().unwrap_or(&capital.uf))?;
+                    vistos.insert(l.registro.maps_id.clone().unwrap_or_default()).then(|| Registro { cidade: Some(dela.clone()), ..l.registro })
+                })
+                .collect();
+            if cheia && !novas.is_empty() {
+                com_mais.push(capital);
+            }
+            receber(Progresso { consultas: consultas.feitas, area: Posicao { lat: capital.lat, lon: capital.lon }, empresas: novas });
+        }
+        capitais = com_mais;
+    }
+    // Mesmo sem gastar tudo, o resto do país não foi olhado.
+    Fim::Teto(TETO_NO_PAIS.into())
+}
+
+/// As consultas de uma busca, com a pausa entre elas e os limites.
+struct Consultas<'a> {
+    rede: &'a dyn Rede,
+    termo: &'a str,
+    /// O que sobrou da hora.
+    orcamento: u32,
+    feitas: u32,
+    parar: &'a Parada,
+    /// O que dizer quando a busca usa todas as consultas dela.
+    teto: &'static str,
+}
+
+impl Consultas<'_> {
+    fn fazer(&mut self, lat: f64, lon: f64, pagina: usize, ja_leu: bool) -> Result<Vec<Lugar>, Fim> {
+        if self.orcamento == 0 {
+            return Err(Fim::Falhou("o limite de consultas por hora ao Google foi atingido. Tente de novo mais tarde".into()));
+        }
+        if self.feitas >= POR_BUSCA {
+            return Err(Fim::Teto(self.teto.into()));
+        }
+        if self.feitas >= self.orcamento {
+            return Err(Fim::Limite("pode haver mais empresas: a busca parou no limite de consultas por hora ao Google. Busque de novo daqui a uma hora".into()));
+        }
+        if self.feitas > 0 {
+            self.rede.esperar(PAUSA, self.parar);
+        }
+        if self.parar.pedida() {
+            return Err(Fim::Parada);
+        }
+        let lugares = consultar(self.rede, self.termo, lat, lon, pagina * POR_PAGINA, ja_leu).map_err(Fim::Falhou)?;
+        self.feitas += 1;
+        Ok(lugares)
+    }
+}
+
 struct Lugar {
     cidade: String,
+    uf: Option<String>,
     registro: Registro,
 }
 
@@ -147,6 +209,7 @@ fn lugar(e: &Value) -> Option<Lugar> {
     let cidade = texto_em(&[183, 1, 3])
         .or_else(|| partes.iter().find_map(|p| p.rsplit_once(" - ").filter(|(_, uf)| uf.len() == 2).map(|(c, _)| c.to_owned())))
         .unwrap_or_default();
+    let uf = partes.iter().rev().find_map(|p| p.rsplit_once(" - ").map(|(_, uf)| uf).filter(|uf| uf.len() == 2 && uf.bytes().all(|b| b.is_ascii_uppercase()))).map(str::to_owned);
     let mut r = Registro {
         nome,
         maps_id: Some(maps_id),
@@ -166,7 +229,7 @@ fn lugar(e: &Value) -> Option<Lugar> {
         Some(Destino::WhatsApp(n)) if !r.telefones.contains(&n) => r.telefones.push(n),
         _ => {}
     }
-    Some(Lugar { cidade: normalizar(&cidade), registro: r })
+    Some(Lugar { cidade: normalizar(&cidade), uf, registro: r })
 }
 
 /// Se o Google trocar os campos de lugar, um número qualquer não vira um ponto no mar.
@@ -241,6 +304,33 @@ mod testes {
         let rede = RedeFalsa::nova(|e, _| Ok(sem_fim(e)));
         let fim = buscar(&rede, "clínica", &lugares::achar("Goiânia, GO").unwrap(), 3, &Parada::default(), |_| {});
         assert!(matches!(fim, Fim::Limite(m) if m.contains("hora")), "o que sobrou da hora");
+    }
+
+    #[test]
+    fn no_brasil_inteiro_passa_por_todas_as_capitais() {
+        let pelo_pais = |orcamento, tratar: fn(&str) -> Resposta| {
+            let rede = RedeFalsa::nova(move |e, _| Ok(tratar(e)));
+            let (mut todas, mut areas) = (vec![], vec![]);
+            let fim = buscar(&rede, "clínica", &Cidade::brasil(), orcamento, &Parada::default(), |p| {
+                todas.extend(p.empresas);
+                areas.push(p.area);
+            });
+            (fim, todas, areas)
+        };
+        let (fim, r, areas) = pelo_pais(100, |e| resposta(200, e, PAGINA));
+        assert_eq!((fim, areas.len()), (Fim::Teto(TETO_NO_PAIS.into()), 27));
+        // A cidade vizinha entra, com o nome dela, e ninguém se repete.
+        let mut cidades: Vec<_> = r.iter().map(|r| r.cidade.as_ref().unwrap().rotulo()).collect();
+        cidades.sort();
+        cidades.dedup();
+        assert!(r.len() == 3 && cidades.len() == 2 && cidades.contains(&"Goiânia, GO".to_owned()), "{cidades:?}");
+
+        // Todas cheias: a segunda volta começa de novo pela maior, e o limite por busca é o mesmo.
+        let (fim, r, areas) = pelo_pais(100, sem_fim);
+        assert_eq!((fim, areas.len(), r.len()), (Fim::Teto(TETO_NO_PAIS.into()), 40, 800));
+        assert!(areas[0] == areas[27] && areas[0] != areas[1]);
+        assert!(matches!(pelo_pais(3, sem_fim).0, Fim::Limite(_)));
+        assert!(matches!(pelo_pais(0, sem_fim).0, Fim::Falhou(_)));
     }
 
     #[test]

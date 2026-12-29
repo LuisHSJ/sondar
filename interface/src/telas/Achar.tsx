@@ -1,4 +1,4 @@
-import { memo, useCallback, useContext, useDeferredValue, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { memo, useCallback, useContext, useDeferredValue, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { andarNaLista, Atencao, Bloco, BotaoComMotivo, Campo, ComPainel, Erro, Escolha, Falha, Formulario, MarcarTodas, Menu } from "../componentes";
 import { Avisar, mensagemDe, useDados, useTentar } from "../dados";
 import { data, plural, quando, telefone } from "../formato";
@@ -39,6 +39,9 @@ function melhores(livres: readonly Achado[]): number[] {
 }
 
 type Abrir = (empresa: number | null) => void;
+
+/** "Padarias em Goiânia, GO" ou "Padarias no Brasil inteiro". */
+const nomeDa = (b: Busca) => `${b.ramo} ${b.paisInteiro ? "no" : "em"} ${b.cidade}`;
 
 type Vista = "lista" | "mapa";
 const VISTAS = [{ id: "lista", nome: "Lista" }, { id: "mapa", nome: "Mapa" }] as const;
@@ -104,7 +107,7 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
       {janela === "apagar" && busca && (
         <Formulario titulo="Apagar esta busca?" botao="Apagar busca" perigo aoFechar={() => setJanela(null)}
           enviar={async () => { await pedir("achar.apagarBusca", { id: busca.id }); setEscolhida(null); await recarregar(); }}>
-          <p>Os resultados de {busca.ramo} em {busca.cidade} saem da lista. As empresas que você já adicionou continuam em Empresas.</p>
+          <p>Os resultados de {nomeDa(busca)} saem da lista. As empresas que você já adicionou continuam em Empresas.</p>
         </Formulario>
       )}
     </section>
@@ -120,6 +123,7 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
   /** Volta para a busca que já existe. */
   desistir?: () => void;
 }) {
+  const alcance = useId();
   const [ramo, setRamo] = useState("");
   const [cidade, setCidade] = useState("");
   const [erro, setErro] = useState<string | null>(null);
@@ -140,21 +144,36 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
     <div className="rolar">
       <form className="nova-busca" onSubmit={(e) => void enviar(e)} noValidate>
         <div>
-          <h2>Que empresas você procura?</h2>
-          <p className="fraco" style={{ marginTop: 8 }}>O app busca na Receita Federal e no Google Maps, confere os sites e dá uma nota de 0 a 100. {primeiro} <button type="button" className="link" onClick={mudarPesos}>Mudar a nota</button></p>
+          <div className="titulo">
+            <h2>Que empresas você procura?</h2>
+            {desistir && <button type="button" className="botao leve" onClick={desistir}>Voltar para a lista</button>}
+          </div>
+          <p className="fraco">O app busca na Receita Federal e no Google Maps e confere os sites. Nenhuma empresa é avisada.</p>
         </div>
-        <div className="lado-a-lado">
+        <div className="onde-buscar">
           <Campo rotulo="Ramo" valor={ramo} mudar={setRamo} dica="Ex.: Padarias" opcoes={opcoes?.ramos} foco />
-          <Campo rotulo="Cidade" valor={cidade} mudar={setCidade} dica="Ex.: Goiânia, GO" opcoes={opcoes?.cidades} nenhuma="Nenhuma cidade com esse nome" />
-        </div>
-        <p className="fraco">Procura uma empresa só? Escreva o nome dela no lugar do ramo e confira se é a certa.</p>
-        {erro && <Erro>{erro}</Erro>}
-        <div className="botoes" style={{ alignItems: "center" }}>
+          <Campo rotulo="Cidade" valor={cidade} mudar={setCidade} dica="Brasil inteiro" opcoes={opcoes?.cidades} nenhuma="Nenhuma cidade com esse nome" descrito={alcance} />
           <button type="submit" className="botao principal" disabled={ocupado}>Buscar</button>
-          {desistir && <button type="button" className="botao leve" onClick={desistir}>Voltar para a lista</button>}
-          <span className="fraco">Nenhuma empresa é avisada.</span>
+          <p id={alcance}>{cidade.trim()
+            ? <><span className="forte">Só nessa cidade.</span> Para buscar no Brasil inteiro, deixe a cidade em branco.</>
+            : <><span className="forte">Sem cidade, a busca é no Brasil inteiro</span> e traz só uma parte das empresas. Para ver mais, escolha uma cidade.</>}</p>
         </div>
-        <p className="fraco no-fim">O Google não autoriza esse tipo de consulta e pode recusar por um tempo. Se isso acontecer, a Receita continua. Dá para desligar o Maps em Configurações.</p>
+        {erro && <Erro>{erro}</Erro>}
+        <div className="sobre-a-busca">
+          <section>
+            <h3>Quem vem primeiro</h3>
+            <p>Cada empresa ganha uma nota de 0 a 100. {primeiro}</p>
+            <button type="button" className="link" onClick={mudarPesos}>Mudar a nota</button>
+          </section>
+          <section>
+            <h3>Procura uma empresa só?</h3>
+            <p>Escreva o nome dela no lugar do ramo, com a cidade, e confira se é a certa.</p>
+          </section>
+          <section>
+            <h3>O Google pode recusar</h3>
+            <p>Ele não autoriza esse tipo de consulta e pode recusar por um tempo. Se isso acontecer, a Receita continua. Dá para desligar o Maps em Configurações.</p>
+          </section>
+        </div>
       </form>
     </div>
   );
@@ -313,7 +332,7 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
         <span className="so-leitor" role="status">{rodando ? "" : terminou}</span>
         {rodando ? (
           <div className="buscando">
-            <p><span className="fraco">Procurando</span> <span className="forte">{busca.ramo} em {busca.cidade}</span></p>
+            <p><span className="fraco">Procurando</span> <span className="forte">{nomeDa(busca)}</span></p>
             <Fonte nome="Receita" etapa={receita} />
             <Fonte nome="Google Maps" etapa={maps} />
             <Fonte nome="Sites" etapa={sites} />
@@ -322,7 +341,7 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
         ) : (
           <div className="barra busca-atual">
             <select className="campo" aria-label="Busca" value={busca.id} onChange={(e) => trocar(Number(e.target.value))}>
-              {buscas.map((b) => <option key={b.id} value={b.id}>{b.ramo} em {b.cidade}, {quando(b.em)}</option>)}
+              {buscas.map((b) => <option key={b.id} value={b.id}>{nomeDa(b)}, {quando(b.em)}</option>)}
             </select>
             {([["Receita", receita], ["Maps", maps], ["Sites conferidos", sites]] as const).map(([nome, etapa]) => (
               <span key={nome} className="fonte larga-so">{nome} <b>{conta(etapa)}</b></span>
@@ -392,7 +411,7 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
                 </thead>
                 <tbody onKeyDown={(e) => andarNaLista(e, aoLado && detalhe !== undefined)}>
                   {itens.map((a) => (
-                    <Linha key={a.id} achado={a} marcado={marcadas.has(a.id)} marcar={() => marcar(a.id)} aberto={a === detalhe}
+                    <Linha key={a.id} achado={a} marcado={marcadas.has(a.id)} marcar={() => marcar(a.id)} aberto={a === detalhe} comCidade={busca.paisInteiro}
                       mostrar={() => mostrar(a.id)} abrir={abrir} />
                   ))}
                 </tbody>
@@ -472,11 +491,13 @@ export function motivosCurtos(motivos: readonly Motivo[]): string {
   return curtos.map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1))).join(", ");
 }
 
-function Linha({ achado: a, marcado, marcar, aberto, mostrar, abrir }: {
+function Linha({ achado: a, marcado, marcar, aberto, comCidade, mostrar, abrir }: {
   achado: Achado;
   marcado: boolean;
   marcar: () => void;
   aberto: boolean;
+  /** A busca é no Brasil inteiro. */
+  comCidade: boolean;
   mostrar: () => void;
   abrir: Abrir;
 }) {
@@ -488,6 +509,7 @@ function Linha({ achado: a, marcado, marcar, aberto, mostrar, abrir }: {
       <th scope="row"><button type="button" className="nome cortar" data-item aria-current={aberto || undefined} onClick={mostrar}>{a.nome}</button></th>
       <td>
         <div className="cortar fraco">
+          {comCidade && <span className="forte">{a.cidade}, {a.uf}. </span>}
           {a.talvez && <span className="tarde">Pode ser repetida. </span>}
           {a.empresaId !== null
             ? <>Já está em Empresas. <button type="button" className="link" onClick={() => abrir(a.empresaId!)}>Ver ficha</button></>
@@ -573,6 +595,7 @@ function Detalhes({ achado: a, abrir, adicionar, descartar, juntar, separar }: {
               ["Google", a.notaGoogle !== null && `${a.notaGoogle.toLocaleString("pt-BR")}, com ${plural(a.avaliacoes ?? 0, "avaliação", "avaliações")}`],
               ["No site", a.site && a.analise?.detalhe && maiuscula(a.analise.detalhe)],
               ["Endereço", a.endereco],
+              ["Cidade", `${a.cidade}, ${a.uf}`],
               ["Razão social", a.razaoSocial],
               ["Abertura", a.abertura && data(a.abertura)],
               ["Porte", a.porte],
@@ -706,7 +729,7 @@ function Previa({ busca, pesos }: { busca: Busca; pesos: Pesos }) {
   return (
     <section className="previa-da-nota" aria-label="Quem viria primeiro">
       <h3>Quem viria primeiro</h3>
-      <p className="fraco">{busca.ramo} em {busca.cidade}</p>
+      <p className="fraco">{nomeDa(busca)}</p>
       {erro ? <p className="ruim" role="alert">{erro}</p> : lista?.length === 0 ? <p className="fraco">Todas desta busca já estão em Empresas ou foram descartadas.</p> : (
         <ol className="lisa">
           {lista?.map((a, i) => {
