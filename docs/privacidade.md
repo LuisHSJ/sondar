@@ -7,9 +7,9 @@ página diz o que sai dele, o que fica guardado e como apagar.
 
 | Para quem | O quê | Quando |
 |---|---|---|
-| Minha Receita | ramo, cidade e CNPJ procurados | ao buscar ou conferir uma empresa |
+| Minha Receita | ramo, cidade e CNPJ procurados | ao buscar ou conferir uma empresa, e uma vez por semana nas buscas que você acompanha |
 | BrasilAPI | o CNPJ | ao conferir uma empresa, se a Minha Receita não responder |
-| Google Maps | ramo e cidade, ou nome da empresa | ao buscar, se estiver ligado |
+| Google Maps | ramo e cidade, ou nome da empresa | ao buscar, se estiver ligado, e uma vez por semana nas buscas que você acompanha |
 | OpenFreeMap | o seu endereço de internet e o pedaço da cidade que aparece no mapa. Nenhum dado das empresas | ao abrir o mapa, depois de você ligar |
 | IBGE | o seu endereço de internet e a cidade da busca. Nenhum dado das empresas | uma vez por cidade, quando você pede as empresas pelo CEP no mapa |
 | registro.br | nada seu: é uma visita para saber se a internet está funcionando | quando o site de uma empresa não abre |
