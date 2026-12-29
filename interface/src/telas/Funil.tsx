@@ -66,8 +66,8 @@ export function Funil({ abrir, versao, aberta, listar, mexeu }: {
         )}
         <span className="crescer" />
         <Escolha rotulo="Situação" valor={situacao} opcoes={SITUACOES} mudar={setSituacao} />
-        <button ref={botaoRegras} type="button" className="botao leve" aria-pressed={vendoRegras && fechada} disabled={!fechada} onClick={() => setVendoRegras(!vendoRegras)}>
-          {ligadas === 0 ? "Regras" : `Regras: ${plural(ligadas, "ligada", "ligadas")}`}
+        <button ref={botaoRegras} type="button" className="botao leve" aria-pressed={vendoRegras && fechada} aria-label={ligadas === 0 ? undefined : `Regras: ${plural(ligadas, "ligada", "ligadas")}`} disabled={!fechada} onClick={() => setVendoRegras(!vendoRegras)}>
+          {ligadas === 0 ? "Regras" : `Regras: ${ligadas}`}
         </button>
         <button type="button" className="botao leve" disabled={!dados} onClick={() => setEditando(true)}>Editar etapas</button>
       </header>
