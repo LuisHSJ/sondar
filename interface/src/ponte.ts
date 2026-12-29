@@ -553,6 +553,11 @@ export interface Busca {
   centro: Posicao;
   /** Os pontos da cidade que a busca já consultou no Google Maps, na ordem. */
   areas: Posicao[];
+  /** O app repete esta busca toda semana. */
+  acompanhada: boolean;
+  /** As que ainda não tinham aparecido e não foram adicionadas nem descartadas. */
+  novas: number;
+  novasVistas: boolean;
 }
 
 /** Um ponto no mapa, em graus. */
@@ -585,7 +590,7 @@ export interface ModeloDaNota { nome: string; pesos: Pesos }
 export interface PreviaDaNota { id: number; nome: string; nota: number; motivos: Motivo[]; antes: number }
 
 export type FiltroAchados =
-  | "todas" | "semSite" | "soRede" | "comProblema" | "poucasAvaliacoes" | "celular" | "recentes30" | "recentes90" | "recentes180" | "semPosicao" | "descartadas";
+  | "todas" | "semSite" | "soRede" | "comProblema" | "poucasAvaliacoes" | "celular" | "recentes30" | "recentes90" | "recentes180" | "semPosicao" | "novas" | "descartadas";
 
 /** Uma empresa que a busca achou. Em `motivos`, pontos nulo quer dizer "não sei". */
 export interface Achado {
@@ -661,7 +666,7 @@ export interface Metodos {
   "dados.exportar": { parametros: Vazio; resultado: null };
   "hoje.abrir": {
     parametros: Vazio;
-    resultado: { dia: string; atrasadas: Tarefa[]; hoje: Tarefa[]; proximas: Tarefa[]; /** Depois dos próximos sete dias. */ depois: Tarefa[]; parados: Negocio[]; respostas: RespostaDeCliente[]; /** Quem atendeu foi um robô, e a pessoa escolhe a opção. */ robos: RespostaDeCliente[]; /** A última palavra foi da pessoa: `texto` e `em` são do que ela enviou. */ respondidas: RespostaDeCliente[]; /** Escreveram no WhatsApp e não estão no cadastro. Sem `numero`, o WhatsApp não informou o telefone. */ numerosNovos: { id: number; numero: string | null; em: string }[]; fila: FilaDoDia; semana: Semana | null; whatsapp: NoWhatsapp; aparelho: Aparelho; /** As cópias de segurança estão falhando há dias. */ avisoCopia: string | null };
+    resultado: { dia: string; atrasadas: Tarefa[]; hoje: Tarefa[]; proximas: Tarefa[]; /** Depois dos próximos sete dias. */ depois: Tarefa[]; parados: Negocio[]; respostas: RespostaDeCliente[]; /** Quem atendeu foi um robô, e a pessoa escolhe a opção. */ robos: RespostaDeCliente[]; /** A última palavra foi da pessoa: `texto` e `em` são do que ela enviou. */ respondidas: RespostaDeCliente[]; /** Escreveram no WhatsApp e não estão no cadastro. Sem `numero`, o WhatsApp não informou o telefone. */ numerosNovos: { id: number; numero: string | null; em: string }[]; fila: FilaDoDia; /** Das buscas acompanhadas, as que a pessoa ainda não viu. */ empresasNovas: number; semana: Semana | null; whatsapp: NoWhatsapp; aparelho: Aparelho; /** As cópias de segurança estão falhando há dias. */ avisoCopia: string | null };
   };
   "empresas.listar": { parametros: Consulta; resultado: { total: number; itens: EmpresaNaLista[]; cidades: string[] } };
   "empresa.abrir": { parametros: { id: number }; resultado: Ficha };
@@ -691,6 +696,8 @@ export interface Metodos {
   "achar.juntar": PorId;
   "achar.separar": PorId;
   "achar.apagarBusca": PorId;
+  "achar.acompanhar": { parametros: { id: number; acompanhar: boolean }; resultado: null };
+  "achar.verNovas": PorId;
   "achar.salvarPesos": { parametros: { pesos: Pesos }; resultado: null };
   "achar.previaDaNota": { parametros: { busca: number; pesos: Pesos }; resultado: PreviaDaNota[] };
   "achar.abrirLink": { parametros: { id: number; qual: "site" | "rede" | "maps" }; resultado: null };

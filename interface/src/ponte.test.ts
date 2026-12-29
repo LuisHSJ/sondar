@@ -47,6 +47,8 @@ const METODOS: Record<keyof Metodos, true> = {
   "achar.juntar": true,
   "achar.separar": true,
   "achar.apagarBusca": true,
+  "achar.acompanhar": true,
+  "achar.verNovas": true,
   "achar.salvarPesos": true,
   "achar.previaDaNota": true,
   "achar.abrirLink": true,

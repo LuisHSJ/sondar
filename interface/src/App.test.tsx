@@ -502,6 +502,41 @@ test("durante uma busca não dá para começar outra, e dá para parar", async (
   naoVale("Buscar");
 });
 
+test("acompanhar uma busca avisa das empresas novas, e ver tira o aviso", async () => {
+  const abre = contrato["achar.abrir"].resultado;
+  const lista = contrato["achar.listar"].resultado;
+  const por = (muda: object, novas = 0) => {
+    const b = { ...abre.buscas[0]!, rodando: false, ...muda };
+    // A que tem novidade abre primeiro, mesmo sem ser a mais recente.
+    respostas["achar.abrir"] = { ...abre, buscas: [{ ...b, id: 9, ramo: "Padarias", acompanhada: false, novas: 0 }, b] };
+    respostas["achar.listar"] = { ...lista, busca: b };
+    respostas["hoje.abrir"] = { ...contrato["hoje.abrir"].resultado, empresasNovas: novas };
+  };
+  por({ acompanhada: true, novas: 2 }, 2);
+  await ir("Achar empresas");
+  await waitFor(() => expect(screen.getByRole("button", { name: "Achar empresas" }).getAttribute("aria-description")).toBe("2 empresas novas"));
+  await waitFor(() => expect(enviados("achar.listar").at(-1)).toMatchObject({ busca: 1, filtro: "todas" }));
+  expect(await screen.findByText("Repete toda semana")).toBeTruthy();
+  por({ acompanhada: true, novas: 2, novasVistas: true });
+  clicar("Ver as novas");
+  await waitFor(() => expect(enviados("achar.verNovas")).toEqual([{ id: 1 }]));
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Ver as novas" })).toBeNull());
+  expect(enviados("achar.listar").at(-1)).toMatchObject({ busca: 1, filtro: "novas" });
+  expect(screen.getByRole("button", { name: "Achar empresas" }).getAttribute("aria-description")).toBeNull();
+});
+
+test("acompanhar liga com um clique e diz o que vai acontecer", async () => {
+  const abre = contrato["achar.abrir"].resultado;
+  const lista = contrato["achar.listar"].resultado;
+  const b = { ...abre.buscas[0]!, rodando: false };
+  respostas["achar.abrir"] = { ...abre, buscas: [b] };
+  respostas["achar.listar"] = { ...lista, busca: b };
+  await ir("Achar empresas");
+  fireEvent.click(await screen.findByRole("button", { name: "Acompanhar" }));
+  await waitFor(() => expect(enviados("achar.acompanhar")).toEqual([{ id: 1, acompanhar: true }]));
+  expect(await screen.findByText(/uma vez por semana, quando estiver aberto/)).toBeTruthy();
+});
+
 test("cada resultado mostra os motivos, e só as marcadas são adicionadas", async () => {
   await ir("Achar empresas");
   fireEvent.click(await screen.findByRole("button", { name: "Clínica Sorriso" }));

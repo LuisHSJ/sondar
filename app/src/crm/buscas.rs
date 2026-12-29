@@ -1,6 +1,6 @@
 //! Cada busca por ramo e cidade, com o andamento de cada fonte.
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
@@ -87,17 +87,24 @@ pub struct Busca {
     pub centro: Posicao,
     /// Os pontos da cidade que a busca já consultou no Google Maps, na ordem.
     pub areas: Vec<Posicao>,
+    /// O app repete esta busca toda semana.
+    pub acompanhada: bool,
+    /// As que ainda não tinham aparecido e não foram adicionadas nem descartadas.
+    pub novas: i64,
+    pub novas_vistas: bool,
 }
 
 const CAMPOS: &str = "b.id, b.ramo, b.cidade, b.em, b.rodando, b.andamento,
     (SELECT count(*) FROM buscas_achados WHERE busca_id = b.id),
-    (SELECT max(a.abertura) FROM achados a JOIN buscas_achados x ON x.achado_id = a.id WHERE x.busca_id = b.id), b.areas
+    (SELECT max(a.abertura) FROM achados a JOIN buscas_achados x ON x.achado_id = a.id WHERE x.busca_id = b.id), b.areas, b.acompanhada,
+    (SELECT count(*) FROM buscas_achados x JOIN achados a ON a.id = x.achado_id WHERE x.busca_id = b.id AND x.nova = 1 AND a.empresa_id IS NULL AND a.descartado = 0),
+    b.novas_vistas
     FROM buscas b";
 
-type Linha = (i64, String, String, String, bool, String, i64, Option<String>, String);
+type Linha = (i64, String, String, String, bool, String, i64, Option<String>, String, bool, i64, bool);
 
 fn ler(l: &Row<'_>) -> rusqlite::Result<Linha> {
-    Ok((l.get(0)?, l.get(1)?, l.get(2)?, l.get(3)?, l.get(4)?, l.get(5)?, l.get(6)?, l.get(7)?, l.get(8)?))
+    Ok((l.get(0)?, l.get(1)?, l.get(2)?, l.get(3)?, l.get(4)?, l.get(5)?, l.get(6)?, l.get(7)?, l.get(8)?, l.get(9)?, l.get(10)?, l.get(11)?))
 }
 
 fn montar(t: Linha) -> Result<Busca> {
@@ -114,6 +121,9 @@ fn montar(t: Linha) -> Result<Busca> {
         abertura_mais_nova: t.7,
         centro: Posicao { lat: cidade.lat, lon: cidade.lon },
         areas: serde_json::from_str(&t.8)?,
+        acompanhada: t.9,
+        novas: t.10,
+        novas_vistas: t.11,
     })
 }
 
@@ -139,6 +149,8 @@ pub fn iniciar(c: &Connection, ramo: &Ramo, cidade: &Cidade, andamento: &Andamen
     let chave = format!("{}|{}", texto::normalizar(&ramo.nome), cidade.codigo);
     // Quando o Maps não é consultado de novo, valem as áreas da última vez.
     let recomeca = andamento.maps.estado == Estado::Rodando;
+    // As novas que a pessoa já viu deixam de ser novas. As que ninguém viu continuam esperando.
+    c.execute("UPDATE buscas_achados SET nova = 0 WHERE nova = 1 AND busca_id IN (SELECT id FROM buscas WHERE chave = ?1 AND novas_vistas = 1)", [&chave])?;
     Ok(c.query_row(
         "INSERT INTO buscas (chave, ramo, cidade, em, rodando, andamento) VALUES (?1, ?2, ?3, ?4, 1, ?5)
          ON CONFLICT (chave) DO UPDATE SET ramo = excluded.ramo, em = excluded.em, rodando = 1, andamento = excluded.andamento,
@@ -199,8 +211,48 @@ pub fn anotar_area(c: &Connection, id: i64, area: Posicao) -> Result<()> {
 }
 
 pub fn ligar(c: &Connection, busca: i64, achado: i64) -> Result<bool> {
-    let n = c.prepare_cached("INSERT OR IGNORE INTO buscas_achados (busca_id, achado_id) VALUES (?1, ?2)")?.execute([busca, achado])?;
+    let n = c.prepare_cached("INSERT OR IGNORE INTO buscas_achados (busca_id, achado_id, nova) SELECT id, ?2, acompanhada FROM buscas WHERE id = ?1")?.execute([busca, achado])?;
+    if n > 0 {
+        c.prepare_cached("UPDATE buscas SET novas_vistas = 0 WHERE id = ?1 AND novas_vistas = 1")?.execute([busca])?;
+    }
     Ok(n > 0)
+}
+
+pub fn acompanhar(c: &Connection, id: i64, sim: bool) -> Result<()> {
+    // No meio da primeira busca, tudo que chega pareceria novo.
+    if sim && abrir(c, id)?.rodando {
+        bail!("Espere a busca terminar para acompanhar");
+    }
+    c.execute("UPDATE buscas_achados SET nova = 0 WHERE busca_id = ?1", [id])?;
+    exigir(c.execute("UPDATE buscas SET acompanhada = ?2, novas_vistas = 0 WHERE id = ?1", params![id, sim])?, "essa busca")
+}
+
+pub fn ver_novas(c: &Connection, id: i64) -> Result<()> {
+    exigir(c.execute("UPDATE buscas SET novas_vistas = 1 WHERE id = ?1", [id])?, "essa busca")
+}
+
+/// Quantas empresas novas a pessoa ainda não viu, em todas as buscas.
+pub fn por_ver(c: &Connection) -> Result<i64> {
+    Ok(c.query_row(
+        "SELECT count(DISTINCT x.achado_id) FROM buscas_achados x JOIN buscas b ON b.id = x.busca_id JOIN achados a ON a.id = x.achado_id
+         WHERE x.nova = 1 AND b.novas_vistas = 0 AND a.empresa_id IS NULL AND a.descartado = 0",
+        [],
+        |l| l.get(0),
+    )?)
+}
+
+/// As acompanhadas que já podem rodar de novo, a mais antiga primeiro. A que falhou ou foi interrompida tenta no dia seguinte.
+pub fn a_repetir(c: &Connection) -> Result<Vec<i64>> {
+    let ha = |dias| (chrono::Utc::now() - chrono::TimeDelta::days(dias)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    // `maps_em` entra na conta porque o resultado do Google vale por 7 dias: antes disso, ele seria só repetido.
+    listar(
+        c,
+        "SELECT id FROM buscas WHERE acompanhada = 1 AND rodando = 0 AND (max(em, coalesce(maps_em, '')) < ?1
+            OR (em < ?2 AND (json_extract(andamento, '$.receita.estado') IN ('falhou', 'parada') OR json_extract(andamento, '$.maps.estado') IN ('falhou', 'parada'))))
+         ORDER BY em, id",
+        [ha(7), ha(1)],
+        |l| l.get(0),
+    )
 }
 
 pub fn existe(c: &Connection, id: i64) -> Result<bool> {

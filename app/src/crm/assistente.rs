@@ -638,7 +638,7 @@ fn ver(banco: &Banco, nome: &str, a: &Value, p: &Preferencias, hoje: NaiveDate) 
             })).collect::<Vec<_>>() })
         }
         "ver_buscas" => json!(
-            buscas::todas(c)?.iter().take(40).map(|b| json!({ "id": b.id, "ramo": b.ramo, "cidade": b.cidade, "em": b.em, "rodando": b.rodando, "encontradas": b.total })).collect::<Vec<_>>()
+            buscas::todas(c)?.iter().take(40).map(|b| json!({ "id": b.id, "ramo": b.ramo, "cidade": b.cidade, "em": b.em, "rodando": b.rodando, "encontradas": b.total, "acompanhada": b.acompanhada, "novas": b.novas })).collect::<Vec<_>>()
         ),
         "ver_achados" => {
             let q = achados::Consulta {
@@ -732,7 +732,7 @@ pub fn ferramentas() -> Vec<Value> {
             "sem_site": b("só as que não têm site"), "incluir_ja_abordadas": b("padrão: não") }), &[]),
         f("ver_buscas", "As buscas de empresas já feitas.", json!({}), &[]),
         f("ver_achados", "As empresas que uma busca encontrou. Ainda não estão no cadastro.", json!({ "busca_id": n("id da busca"), "texto": t("filtro por nome"),
-            "filtro": opcoes(&["todas", "semSite", "soRede", "comProblema", "poucasAvaliacoes", "celular", "recentes30", "recentes90", "recentes180"], "padrão: todas") }), &["busca_id"]),
+            "filtro": opcoes(&["todas", "semSite", "soRede", "comProblema", "poucasAvaliacoes", "celular", "recentes30", "recentes90", "recentes180", "novas"], "padrão: todas") }), &["busca_id"]),
         f("ver_meu_negocio", "O que a pessoa vende, com preços, prazos, jeito de escrever e perguntas frequentes.", json!({}), &[]),
         f("ver_resultados", "Números do período e do anterior, o que pede atenção agora, motivos de perda e resposta por ramo. Use para diagnóstico e resumo.",
             json!({ "dias": n("tamanho do período até hoje; padrão 30, e 7 para \"minha semana\""), "semana_passada": b("só a semana passada, de segunda a domingo") }), &[]),

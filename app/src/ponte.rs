@@ -1,6 +1,7 @@
 //! A conversa entre a interface e o app. O formato está em `contrato/ponte.json`, e os dois lados
 //! têm testes contra ele. Este módulo não conhece janela nem bandeja.
 
+mod acompanhar;
 mod aparelho;
 pub use aparelho::BLOQUEADO_ATE;
 mod audios;
@@ -127,6 +128,11 @@ pub enum Pedido {
     SepararAchados { id: i64 },
     #[serde(rename = "achar.apagarBusca")]
     ApagarBusca { id: i64 },
+    #[serde(rename = "achar.acompanhar")]
+    AcompanharBusca { id: i64, acompanhar: bool },
+    /// A pessoa abriu as novas desta busca: o aviso sai.
+    #[serde(rename = "achar.verNovas")]
+    VerNovas { id: i64 },
     #[serde(rename = "achar.salvarPesos")]
     SalvarPesos { pesos: Pesos },
     /// Como a lista desta busca ficaria.
@@ -480,6 +486,7 @@ pub struct Ponte {
     lembretes: lembretes::Lembretes,
     regras: regras::Vigia,
     versao: versao::Versao,
+    acompanhar: acompanhar::Acompanhar,
     /// O que o aparelho ainda tem a dizer para a janela.
     saidas: Vec<Saida>,
 }
@@ -560,7 +567,7 @@ impl Ponte {
         ceps::limpar(&reais.raiz);
         let consulta = Consulta::nova(Segredo::em(reais.segredos.join("consulta")));
         let mut ponte = Self { consulta, banco, caminhos, reais, teste, sistema, rede, buscador, ceps: ceps::Ceps::default(), motor, enviar, escrevendo: HashSet::new(), respondendo: HashSet::new(), sozinho: sozinho::Sozinho::default(), assistente: Assistente::default(), dados: 0, whatsapp: Whatsapp::default(),
-            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), regras: regras::Vigia::default(), versao: versao::Versao::default(), saidas: vec![] };
+            telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), regras: regras::Vigia::default(), versao: versao::Versao::default(), acompanhar: acompanhar::Acompanhar::default(), saidas: vec![] };
         ponte.rever_sites()?;
         ponte.limpar_arquivos()?;
         ponte.comecar_aparelho()?;
@@ -675,10 +682,12 @@ impl Ponte {
             });
             return Some(resposta(pedido, r));
         }
+        let rodava = self.buscador.rodando().is_some();
         if let Err(erro) = self.buscador.receber(&mut self.banco, pesos, novidade) {
             tracing::error!(erro = %format!("{erro:#}"), "um resultado da busca não foi guardado");
         }
-        None
+        // A que o app repete sozinho termina sem ninguém olhando.
+        (rodava && self.buscador.rodando().is_none()).then(evento_mudou)
     }
 
     /// Registra o que a janela do WhatsApp mostrou. Devolve um aviso para a interface, se algo mudou.
@@ -1156,6 +1165,7 @@ impl Ponte {
                     respondidas,
                     numeros_novos: numeros::novos(c)?,
                     fila: fila::do_dia(c, hoje, p.limite_diario, &p.nome_negocio)?,
+                    empresas_novas: buscas::por_ver(c)?,
                     semana: self.semana(hoje)?,
                     whatsapp: NoWhatsapp {
                         desconhecida: self.whatsapp.desconhecida.clone(),
@@ -1285,6 +1295,8 @@ impl Ponte {
                 }
                 nada(self.banco.escrever(|c| buscas::apagar(c, id)))?
             }
+            P::AcompanharBusca { id, acompanhar } => nada(self.banco.escrever(|c| buscas::acompanhar(c, id, acompanhar)))?,
+            P::VerNovas { id } => nada(buscas::ver_novas(c, id))?,
             P::SalvarPesos { pesos } => {
                 self.banco.gravar_configuracao(PESOS, &pesos)?;
                 nada(self.banco.escrever(|c| achados::avaliar_todos(c, pesos)))?
@@ -1503,6 +1515,8 @@ struct Hoje {
     /// Escreveram no WhatsApp e não estão no cadastro.
     numeros_novos: Vec<numeros::Novo>,
     fila: fila::Fila,
+    /// Das buscas acompanhadas, as que a pessoa ainda não viu.
+    empresas_novas: i64,
     /// Como foi a semana passada, até a pessoa fechar.
     semana: Option<resultados::Semana>,
     whatsapp: NoWhatsapp,

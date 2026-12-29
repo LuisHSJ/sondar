@@ -350,6 +350,11 @@ impl Ponte {
         if let Err(erro) = self.conferir_versao(chrono::Utc::now().timestamp()) {
             tracing::error!(erro = %format!("{erro:#}"), "a versão nova não foi conferida");
         }
+        match self.repetir_buscas() {
+            Ok(false) => {}
+            Ok(true) => self.saidas.push(Saida::Json(evento_mudou())),
+            Err(erro) => tracing::error!(erro = %format!("{erro:#}"), "as buscas acompanhadas não foram conferidas"),
+        }
         std::mem::take(&mut self.saidas)
     }
 

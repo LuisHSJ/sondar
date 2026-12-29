@@ -381,6 +381,7 @@
           }
         ]
       },
+      "empresasNovas": 0,
       "semana": {
         "passada": {
           "de": "2026-12-14",
@@ -1549,7 +1550,10 @@
               "lat": -16.6864,
               "lon": -49.2643
             }
-          ]
+          ],
+          "acompanhada": false,
+          "novas": 0,
+          "novasVistas": false
         }
       ],
       "pesos": {
@@ -1662,7 +1666,10 @@
             "lat": -16.6864,
             "lon": -49.2643
           }
-        ]
+        ],
+        "acompanhada": false,
+        "novas": 0,
+        "novasVistas": false
       },
       "total": 3,
       "semPosicao": 1,
@@ -1844,6 +1851,19 @@
     "resultado": null
   },
   "achar.apagarBusca": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": null
+  },
+  "achar.acompanhar": {
+    "parametros": {
+      "id": 1,
+      "acompanhar": false
+    },
+    "resultado": null
+  },
+  "achar.verNovas": {
     "parametros": {
       "id": 1
     },

@@ -18,6 +18,7 @@ const FILTROS: readonly { id: FiltroAchados; nome: string }[] = [
   { id: "recentes90", nome: "Abertas há 90 dias" },
   { id: "recentes180", nome: "Abertas há 180 dias" },
   { id: "semPosicao", nome: "Sem posição no mapa" },
+  { id: "novas", nome: "Novas na busca" },
   { id: "descartadas", nome: "Descartadas" },
 ];
 const PAGINA = 100;
@@ -43,12 +44,15 @@ type Abrir = (empresa: number | null) => void;
 /** "Padarias em Goiânia, GO" ou "Padarias no Brasil inteiro". */
 const nomeDa = (b: Busca) => `${b.ramo} ${b.paisInteiro ? "no" : "em"} ${b.cidade}`;
 
+/** Empresas novas que a pessoa ainda não viu. */
+const porVer = (b: Busca) => (b.novasVistas ? 0 : b.novas);
+
 type Vista = "lista" | "mapa";
 const VISTAS = [{ id: "lista", nome: "Lista" }, { id: "mapa", nome: "Mapa" }] as const;
 /** A pessoa volta para onde estava, mesmo depois de fechar o app. */
 const ONDE = "achar.vista";
 
-export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens }: {
+export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens, viuNovas }: {
   abrir: Abrir;
   /** A pessoa já concordou em baixar as ruas. */
   verMapa: boolean;
@@ -57,6 +61,8 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
   visivel: boolean;
   aoLado: boolean;
   verMensagens: () => void;
+  /** O número do menu precisa mudar. */
+  viuNovas: () => Promise<void>;
 }) {
   const { dados, erro, recarregar } = useDados("achar.abrir", {});
   const opcoes = useDados("achar.opcoes", {}).dados;
@@ -70,8 +76,12 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
     setVista(v);
   }, []);
   const tentar = useTentar();
-  const busca = dados?.buscas.find((b) => b.id === escolhida) ?? dados?.buscas[0];
-  const rodando = dados?.buscas.some((b) => b.rodando) ?? false;
+  // Abre na que tem novidade. Depois, a tela não troca de busca sozinha quando o app repete outra.
+  const primeira = dados?.buscas.find((b) => porVer(b) > 0) ?? dados?.buscas[0];
+  if (escolhida === null && primeira) setEscolhida(primeira.id);
+  const busca = dados?.buscas.find((b) => b.id === escolhida) ?? primeira;
+  const emCurso = dados?.buscas.find((b) => b.rodando);
+  const rodando = emCurso !== undefined;
   const procurando = dados !== null && (nova || !busca);
 
   const comecar = useCallback(async (ramo: string, cidade: string) => {
@@ -90,7 +100,7 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
       {busca && !procurando && <Escolha rotulo="Ver em" valor={vista} opcoes={VISTAS} mudar={verEm} />}
       {dados && <button type="button" className="botao leve" onClick={() => setJanela("pesos")}>Nota</button>}
       {busca && !procurando && (rodando
-        ? <BotaoComMotivo className="botao" motivo="Espere a busca atual terminar">Buscar</BotaoComMotivo>
+        ? <BotaoComMotivo className="botao" motivo={emCurso === busca ? "Espere a busca atual terminar" : `Espere terminar a busca de ${nomeDa(emCurso!)}`}>Buscar</BotaoComMotivo>
         : <button type="button" className="botao" onClick={() => setNova(true)}><IconeMais t={14} />Nova busca</button>)}
     </header>
   );
@@ -101,7 +111,7 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
       {procurando && <NovaBusca opcoes={opcoes} primeiro={dados.primeiro} mudarPesos={abrirPesos} comecar={comecar} desistir={busca ? () => setNova(false) : undefined} />}
       {dados && busca && !procurando && (
         <Resultados key={busca.id} vista={vista} verEm={verEm} verMapa={verMapa} ligarMapa={ligarMapa} aoLado={aoLado} busca={busca} buscas={dados.buscas} topo={topo} trocar={setEscolhida} deNovo={rodando ? undefined : () => deNovo(busca)}
-          apagar={() => setJanela("apagar")} abrir={abrir} visivel={visivel} verMensagens={verMensagens} mudou={recarregar} campanha={campanha} setCampanha={setCampanha} />
+          apagar={() => setJanela("apagar")} abrir={abrir} visivel={visivel} verMensagens={verMensagens} mudou={recarregar} viuNovas={viuNovas} campanha={campanha} setCampanha={setCampanha} />
       )}
       {janela === "pesos" && dados && <Nota pesos={dados.pesos} modelos={dados.modelos} busca={busca} mudou={recarregar} aoFechar={() => setJanela(null)} />}
       {janela === "apagar" && busca && (
@@ -179,7 +189,7 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
   );
 });
 
-function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: inicial, buscas, topo, trocar, deNovo, apagar, abrir, visivel, verMensagens, mudou, campanha, setCampanha }: {
+function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: inicial, buscas, topo, trocar, deNovo, apagar, abrir, visivel, verMensagens, mudou, viuNovas, campanha, setCampanha }: {
   vista: Vista;
   verEm: (v: Vista) => void;
   verMapa: boolean;
@@ -195,6 +205,7 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
   visivel: boolean;
   verMensagens: () => void;
   mudou: () => Promise<void>;
+  viuNovas: () => Promise<void>;
   /** A última escolhida, para não escolher de novo a cada leva. */
   campanha: number | null;
   setCampanha: (id: number | null) => void;
@@ -288,6 +299,18 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
       });
     }
   };
+  // `mudou` já traz a lista de novo. Pedir por aqui traria a do filtro anterior.
+  const acompanhar = (sim: boolean) => void tentar(async () => {
+    await pedir("achar.acompanhar", { id: busca.id, acompanhar: sim });
+    if (filtro === "novas") mudarFiltro("todas");
+    await Promise.all([mudou(), viuNovas()]);
+    avisar({ texto: sim ? "O app repete esta busca uma vez por semana, quando estiver aberto, e mostra as empresas novas aqui." : "O app não repete mais esta busca." });
+  });
+  const verNovas = () => void tentar(async () => {
+    mudarFiltro("novas");
+    await pedir("achar.verNovas", { id: busca.id });
+    await Promise.all([mudou(), viuNovas()]);
+  });
   const resolver = (metodo: "achar.juntar" | "achar.separar", id: number) => void tentar(() => pedir(metodo, { id })).then(() => {
     setAberta(null);
     return recarregar();
@@ -341,16 +364,26 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
         ) : (
           <div className="barra busca-atual">
             <select className="campo" aria-label="Busca" value={busca.id} onChange={(e) => trocar(Number(e.target.value))}>
-              {buscas.map((b) => <option key={b.id} value={b.id}>{nomeDa(b)}, {quando(b.em)}</option>)}
+              {buscas.map((b) => <option key={b.id} value={b.id}>{nomeDa(b)}, {porVer(b) > 0 ? plural(b.novas, "nova", "novas") : quando(b.em)}</option>)}
             </select>
             {([["Receita", receita], ["Maps", maps], ["Sites conferidos", sites]] as const).map(([nome, etapa]) => (
               <span key={nome} className="fonte larga-so">{nome} <b>{conta(etapa)}</b></span>
             ))}
             <span className="crescer" />
+            {busca.acompanhada
+              ? <span className="fraco larga-so">Repete toda semana</span>
+              : <button type="button" className="botao leve" title="Repetir toda semana e mostrar as empresas novas" onClick={() => acompanhar(true)}>Acompanhar</button>}
             <Menu rotulo="Mais ações da busca" opcoes={[
+              ...(busca.acompanhada ? [{ nome: "Parar de acompanhar", acao: () => acompanhar(false) }] : []),
               ...(deNovo ? [{ nome: "Buscar de novo", acao: deNovo }] : []),
               { nome: "Apagar busca", acao: apagar, tipo: "ruim" as const },
             ]}><IconePontos /></Menu>
+          </div>
+        )}
+        {!rodando && porVer(busca) > 0 && (
+          <div className="barra">
+            <span className="crescer"><b>{plural(busca.novas, "empresa nova", "empresas novas")}</b> <span className="fraco">desde a última vez que você olhou</span></span>
+            <button type="button" className="botao" onClick={verNovas}>{busca.novas === 1 ? "Ver a nova" : "Ver as novas"}</button>
           </div>
         )}
         {recados.map((r) => (
@@ -361,7 +394,7 @@ function Resultados({ vista: onde, verEm, verMapa, ligarMapa, aoLado, busca: ini
             onChange={(e) => { setTexto(e.target.value); setLimite(PAGINA); }} />
           <select className="campo" aria-label="Mostrar" value={filtro}
             onChange={(e) => mudarFiltro(e.target.value as FiltroAchados)}>
-            {FILTROS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
+            {FILTROS.filter((f) => f.id !== "novas" || busca.novas > 0 || filtro === "novas").map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
           </select>
         </div>
         {filtro.startsWith("recentes") && busca.aberturaMaisNova && (

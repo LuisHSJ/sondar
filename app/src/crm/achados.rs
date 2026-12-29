@@ -77,6 +77,8 @@ pub enum Filtro {
     Recentes180,
     /// Não dá para pôr no mapa.
     SemPosicao,
+    /// As que ainda não tinham aparecido numa busca acompanhada.
+    Novas,
     Descartadas,
 }
 
@@ -173,6 +175,7 @@ pub fn consultar(c: &Connection, q: &Consulta, hoje: NaiveDate) -> Result<(i64, 
             WHEN 'celular' THEN EXISTS (SELECT 1 FROM achados_telefones WHERE achado_id = a.id AND length(valor) = 13)
             WHEN 'recentes' THEN a.abertura >= :desde
             WHEN 'semPosicao' THEN a.lat IS NULL AND NOT EXISTS (SELECT 1 FROM ceps WHERE cep = a.cep)
+            WHEN 'novas' THEN a.empresa_id IS NULL AND EXISTS (SELECT 1 FROM buscas_achados WHERE busca_id = :busca AND achado_id = a.id AND nova = 1)
             ELSE 1 END";
     let (filtro, dias) = match q.filtro {
         Filtro::Todas => ("todas", 0),
@@ -185,6 +188,7 @@ pub fn consultar(c: &Connection, q: &Consulta, hoje: NaiveDate) -> Result<(i64, 
         Filtro::Recentes90 => ("recentes", 90),
         Filtro::Recentes180 => ("recentes", 180),
         Filtro::SemPosicao => ("semPosicao", 0),
+        Filtro::Novas => ("novas", 0),
         Filtro::Descartadas => ("descartadas", 0),
     };
     let desde = (hoje - chrono::TimeDelta::days(dias)).to_string();
@@ -410,7 +414,12 @@ pub fn juntar(c: &Connection, id: i64, pesos: Pesos) -> Result<()> {
     }
     // Fica o do Maps, que tem o nome da fachada.
     let (fica, sai) = if a.no_maps { (a.id, outro.id) } else { (outro.id, a.id) };
-    c.execute("INSERT OR IGNORE INTO buscas_achados SELECT busca_id, ?1 FROM buscas_achados WHERE achado_id = ?2", [fica, sai])?;
+    // Se uma delas já tinha aparecido, a empresa não é nova.
+    c.execute(
+        "INSERT INTO buscas_achados (busca_id, achado_id, nova) SELECT busca_id, ?1, nova FROM buscas_achados WHERE achado_id = ?2
+         ON CONFLICT (busca_id, achado_id) DO UPDATE SET nova = min(nova, excluded.nova)",
+        [fica, sai],
+    )?;
     c.execute("UPDATE OR IGNORE achados_telefones SET achado_id = ?1 WHERE achado_id = ?2", [fica, sai])?;
     c.execute("UPDATE achados SET talvez_id = ?1 WHERE talvez_id = ?2 AND id <> ?1", [fica, sai])?;
     c.execute_batch("CREATE TEMP TABLE IF NOT EXISTS saindo AS SELECT * FROM achados WHERE 0; DELETE FROM temp.saindo;")?;

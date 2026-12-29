@@ -41,6 +41,9 @@ Prospecção e CRM para Windows, para quem vende por conta própria, com os dado
 Escolha um ramo e uma cidade, ou só o ramo para buscar no Brasil inteiro. O app junta o cadastro da Receita com o Google Maps, confere o site de cada empresa e dá uma nota de
 0 a 100, sempre com o motivo: não tem site, abriu há pouco tempo, tem celular.
 
+Quer continuar de olho? Clique em **Acompanhar**: o app repete a busca uma vez por semana, enquanto estiver aberto, e mostra só as empresas que ainda
+não tinham aparecido. Nenhuma entra no cadastro nem recebe mensagem sozinha.
+
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/nota-escuro.png">

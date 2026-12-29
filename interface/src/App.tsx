@@ -283,7 +283,8 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
         ) : (
           <div className={voltou.current ? "lateral-parte voltando" : "lateral-parte"}>
             {TELAS.map(({ id, nome, Icone }) => {
-              const espera = id === "hoje" && respostas > 0 ? plural(respostas, "resposta esperando", "respostas esperando") : null;
+              const quantas = id === "hoje" ? respostas : id === "achar" ? hoje.dados?.empresasNovas ?? 0 : 0;
+              const espera = quantas === 0 ? null : id === "hoje" ? plural(quantas, "resposta esperando", "respostas esperando") : plural(quantas, "empresa nova", "empresas novas");
               return (
                 <button
                   key={id}
@@ -297,7 +298,7 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
                 >
                   <Icone />
                   <span className="lateral-nome">{nome}</span>
-                  {espera && <span className="lateral-conta" aria-hidden="true"><span className="ponto" />{respostas}</span>}
+                  {espera && <span className="lateral-conta" aria-hidden="true"><span className="ponto" />{quantas}</span>}
                 </button>
               );
             })}
@@ -324,7 +325,7 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
             mudou={() => setVersao((v) => v + 1)} anotando={(sim) => { anotando.current = sim; }} />
         )}>
           {tela === "hoje" && <Hoje key={String(nasMensagens)} nasMensagens={nasMensagens} estado={estado} mudar={mudar} hoje={hoje} abrir={abrir} ir={ir} perguntar={perguntar} />}
-          {tela === "achar" && <Achar abrir={abrir} verMapa={estado.preferencias.verMapa} ligarMapa={() => void salvar({ verMapa: true })} visivel={empresa === null} aoLado={aoLado} verMensagens={verMensagens} />}
+          {tela === "achar" && <Achar abrir={abrir} verMapa={estado.preferencias.verMapa} ligarMapa={() => void salvar({ verMapa: true })} visivel={empresa === null} aoLado={aoLado} verMensagens={verMensagens} viuNovas={recarregarHoje} />}
           {tela === "empresas" && <Empresas abrir={abrir} ir={ir} versao={versao} aberta={empresa} aoLado={aoLado} listar={setVizinhas} />}
           {tela === "campanhas" && <Campanhas ir={ir} verMensagens={verMensagens} negocio={estado.preferencias.nomeNegocio} abrir={abrir} versao={versao} aberta={empresa} aoLado={aoLado} listar={setVizinhas} />}
           {tela === "funil" && <Funil abrir={abrir} versao={versao} aberta={empresa} listar={setVizinhas} mexeu={() => setDaTela((v) => v + 1)} />}
