@@ -1,8 +1,8 @@
-import { Fragment, useContext, useDeferredValue, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useContext, useDeferredValue, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Abas, andarNaLista, Campo, Erro, Falha, Formulario, MarcarTodas, Menu, useVizinhas, type Vizinhas } from "../componentes";
 import { Avisar, mensagemDe, useDados, useNaoSalvo, useTentar } from "../dados";
 import { dia, diaLocal, plural, telefone } from "../formato";
-import { IconeMais, IconePontos, IconeVoltar } from "../Icones";
+import { IconeApagar, IconeCerto, IconeMais, IconeMenos, IconePontos, IconeRelogio, IconeSaiu, IconeVoltar } from "../Icones";
 import { MELHORES } from "./Achar";
 import { AVISO_SOZINHO, saiSozinho, useDepoisDeAdicionar } from "./Aparelho";
 import { Importar } from "./Importar";
@@ -17,7 +17,7 @@ function situacao(c: Campanha): string {
   return c.naFila > 0 ? "Ativa" : "Sem mensagens na fila";
 }
 
-type Parte = "empresas" | "mensagens" | "resultado";
+type Parte = "empresas" | "caminho";
 
 /** O que liga a lista ao painel da empresa. */
 interface DoPainel {
@@ -107,6 +107,7 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
 }) {
   const empresas = useDados("campanha.empresas", { id: c.id });
   const [apagando, setApagando] = useState(false);
+  const [vendo, setVendo] = useState<Lugar | null>(null);
   const [texto, setTexto] = useState("");
   const [mostrar, setMostrar] = useState<(typeof MOSTRAR)[number]["id"]>("todas");
   const tentar = useTentar();
@@ -120,7 +121,9 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
   const vale = MOSTRAR.find((m) => m.id === mostrar)!.vale;
   const procura = simples(texto.trim());
   const lista = empresas.dados?.filter((e) => vale(e) && simples(e.empresa).includes(procura));
-  useVizinhas(listar, parte === "empresas" ? lista?.map((e) => e.empresaId) ?? [] : []);
+  const lugares = empresas.dados && porLugar(empresas.dados, c.passos.length);
+  const naTela = parte === "empresas" ? lista : vendo !== null ? lugares?.get(vendo) : undefined;
+  useVizinhas(listar, naTela?.map((e) => e.empresaId) ?? []);
 
   return (
     <section className="trabalho" aria-label={c.nome}>
@@ -138,8 +141,7 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
       </header>
       <Abas rotulo="Partes da campanha" valor={parte} mudar={mudarParte} opcoes={[
         { id: "empresas", nome: "Empresas", conta: c.empresas },
-        { id: "mensagens", nome: "Mensagens", conta: c.passos.length },
-        { id: "resultado", nome: "Resultado" },
+        { id: "caminho", nome: "Caminho" },
       ]} />
       {parte === "empresas" && (
         <div className="rolar">
@@ -176,24 +178,10 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
           )}
         </div>
       )}
-      {parte === "mensagens" && (
+      {parte === "caminho" && (
         <div className="rolar">
-          <div className="passos">
-            <Modelo titulo="Primeira mensagem" texto={c.passos[0]?.texto ?? ""} />
-            {c.passos.slice(1).map((p, i) => <Modelo key={i} titulo={`Retorno ${i + 1}, ${plural(p.dias, "dia", "dias")} depois sem resposta`} texto={p.texto} />)}
-          </div>
-        </div>
-      )}
-      {parte === "resultado" && (
-        <div className="rolar">
-          <div className="passos">
-            <dl className="numeros">
-              <div><dt>Empresas</dt><dd>{c.empresas}</dd></div>
-              <div><dt>Abordadas</dt><dd>{c.abordadas}</dd></div>
-              <div><dt>Responderam</dt><dd>{c.responderam}</dd></div>
-              <div><dt>Na fila</dt><dd>{c.naFila}</dd></div>
-            </dl>
-          </div>
+          {empresas.erro && <Falha erro={empresas.erro} tentar={recarregar} />}
+          <Caminho passos={c.passos} lugares={lugares} vendo={vendo} ver={setVendo} aberta={aberta} abrir={abrir} />
         </div>
       )}
       {apagando && (
@@ -208,13 +196,105 @@ function Detalhe({ campanha: c, parte, mudarParte, abrir, versao, aberta, aoLado
 
 const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** O texto da campanha, com as variáveis em destaque. */
-function Modelo({ titulo, texto }: { titulo: string; texto: string }) {
+type Lugar = number | "responderam" | "fim" | "pararam";
+
+/** Onde cada empresa está. Cada uma aparece em um lugar só, e a soma dá o total da campanha. */
+function porLugar(empresas: NaCampanha[], passos: number): Map<Lugar, NaCampanha[]> {
+  const lugar = (e: NaCampanha): Lugar => {
+    const respondeu = e.respondeu || e.motivo === "respondeu";
+    // Um rascunho ainda vai sair, mesmo que a empresa já tenha respondido antes.
+    if (e.estado === "rascunho" || (e.estado === "aberto" && !respondeu)) return Math.min(e.passo, passos);
+    if (respondeu) return "responderam";
+    return e.estado === "enviado" ? "fim" : "pararam";
+  };
+  const mapa = new Map<Lugar, NaCampanha[]>();
+  for (const e of empresas) {
+    const onde = lugar(e);
+    const juntas = mapa.get(onde);
+    if (juntas) juntas.push(e);
+    else mapa.set(onde, [e]);
+  }
+  return mapa;
+}
+
+/** A campanha de cima para baixo: o que sai, quanto espera, quem está em cada passo e o que acontece se a empresa responder. */
+function Caminho({ passos, lugares, vendo, ver, aberta, abrir }: {
+  passos: Passo[];
+  /** Vazio enquanto as empresas não chegam. */
+  lugares: Map<Lugar, NaCampanha[]> | null;
+  /** O lugar com a lista de empresas à mostra. */
+  vendo: Lugar | null;
+  ver: (l: Lugar | null) => void;
+  aberta: number | null;
+  abrir: Abrir;
+}) {
+  const parte = (lugar: Lugar, titulo: string, icone: ReactNode, resto: ReactNode, palavra = "") => {
+    const quais = lugares?.get(lugar) ?? [];
+    const quantas = `${plural(quais.length, "empresa", "empresas")}${palavra}`;
+    const mostrando = vendo === lugar && quais.length > 0;
+    return (
+      <>
+        <span className="trajeto-ponto" aria-hidden="true">{icone}</span>
+        <div>
+          <div className="trajeto-topo">
+            <h3>{titulo}</h3>
+            {lugares && (quais.length === 0
+              ? <span className="fraco">Nenhuma empresa</span>
+              : <button type="button" className="link" aria-expanded={mostrando} aria-label={`${titulo}: ${quantas}`} onClick={() => ver(mostrando ? null : lugar)}>{quantas}</button>)}
+          </div>
+          {mostrando && <Quais empresas={quais} aberta={aberta} abrir={abrir} />}
+          {resto}
+        </div>
+      </>
+    );
+  };
   return (
-    <div>
-      <h3>{titulo}</h3>
-      <p className="mensagem-pronta">{texto.split(/(\{[^{}]*\})/).map((t, i) => (i % 2 ? <b key={i} className="forte">{t}</b> : t))}</p>
+    <div className="trajeto">
+      <ol>
+        {passos.map((p, i) => {
+          const proximo = passos[i + 1];
+          return (
+            <li key={i}>
+              {parte(i + 1, i === 0 ? "Primeira mensagem" : `Retorno ${i}`, <IconeSaiu />, (
+                <>
+                  <p className="mensagem-pronta">{p.texto.split(/(\{[^{}]*\})/).map((t, n) => (n % 2 ? <b key={n} className="forte">{t}</b> : t))}</p>
+                  <p className="trajeto-espera"><IconeRelogio t={14} />{proximo ? `Sem resposta em ${plural(proximo.dias, "dia", "dias")}, vem o Retorno ${i + 1}` : "Sem resposta, a campanha termina"}</p>
+                </>
+              ), " esperando a vez")}
+            </li>
+          );
+        })}
+        <li className="fim">
+          {parte("fim", "Fim, sem resposta", <IconeApagar t={14} />, <p className="fraco">Receberam a última mensagem e ainda não responderam.</p>)}
+        </li>
+      </ol>
+      <div className="trajeto-desvio">
+        {parte("responderam", "Se responder, em qualquer passo", <IconeCerto t={14} />, <p className="fraco">Os retornos param, e o negócio passa para Conversando, se essa etapa existir no funil.</p>)}
+      </div>
+      {(lugares?.get("pararam")?.length ?? 0) > 0 && (
+        <div className="trajeto-desvio parou">
+          {parte("pararam", "Pararam antes do fim", <IconeMenos />, <p className="fraco">Você tirou da campanha, a empresa pediu para parar ou aconteceu outra coisa. O motivo aparece na lista.</p>)}
+        </div>
+      )}
     </div>
+  );
+}
+
+const DE_UMA_VEZ = 20;
+
+function Quais({ empresas, aberta, abrir }: { empresas: NaCampanha[]; aberta: number | null; abrir: Abrir }) {
+  const [todas, setTodas] = useState(false);
+  const lista = todas ? empresas : empresas.slice(0, DE_UMA_VEZ);
+  return (
+    <ul className="trajeto-quais" onKeyDown={andarNaLista}>
+      {lista.map((e) => (
+        <li key={e.id} className={e.empresaId === aberta ? "aqui" : undefined}>
+          <button type="button" className="nome forte cortar" data-item aria-current={e.empresaId === aberta || undefined} onClick={() => abrir(e.empresaId)}>{e.empresa}</button>
+          <span className="fraco">{[andamento(e), diaDe(e)].filter(Boolean).join(", ")}</span>
+        </li>
+      ))}
+      {lista.length < empresas.length && <li><button type="button" className="link" onClick={() => setTodas(true)}>Mostrar as {empresas.length}</button></li>}
+    </ul>
   );
 }
 

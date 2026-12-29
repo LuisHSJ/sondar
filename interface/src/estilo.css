@@ -694,14 +694,27 @@ details > summary { width: fit-content; min-height: 24px; border-radius: 4px; fo
 .trabalho .abas { padding: 0 32px; }
 .trabalho .barra { padding: 14px 32px; }
 .trabalho .tabela :is(td, th):first-child { padding-left: 32px; }
-.passos { display: grid; gap: 22px; padding: 24px 32px; }
-.passos h3 { margin-bottom: 6px; }
-.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.numeros dt { color: var(--texto-2); }
-.numeros dd { font-size: 28px; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
-.janela .numeros { gap: 12px; }
-.janela .numeros dt { font-size: 12px; }
-.janela .numeros dd { font-size: 16px; font-weight: 600; }
+.trajeto { max-width: 760px; padding: 24px 32px; }
+.trajeto ol { margin: 0; padding: 0; list-style: none; }
+.trajeto ol > li, .trajeto-desvio { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 14px; }
+.trajeto ol > li { position: relative; padding-bottom: 20px; }
+.trajeto ol > li:not(:last-child)::before { content: ""; position: absolute; left: 13.5px; top: 30px; bottom: 2px; width: 1px; background: var(--borda-campo); }
+.trajeto-ponto { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--borda-campo); border-radius: 50%; background: var(--cartao); }
+.fim .trajeto-ponto, .parou .trajeto-ponto { border-style: dashed; color: var(--texto-2); }
+.trajeto-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 28px; }
+.trajeto .mensagem-pronta { margin-top: 6px; padding: 12px 16px; font-size: 14px; }
+.trajeto-espera { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--texto-2); }
+.trajeto-quais { margin: 6px 0 10px; padding: 0; list-style: none; border: 1px solid var(--borda-2); border-radius: 8px; overflow: hidden; }
+.trajeto-quais li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 7px 12px; }
+.trajeto-quais li + li { border-top: 1px solid var(--borda); }
+.trajeto-quais .aqui { background: var(--fundo-3); }
+.trajeto-desvio { margin: 4px 0 0 -14px; padding: 14px; border-radius: 10px; background: var(--fundo-2); }
+.trajeto-desvio .trajeto-ponto { border-color: transparent; background: var(--bom-fundo); color: var(--bom); }
+.trajeto-desvio.parou { margin-top: 8px; }
+.parou .trajeto-ponto { border-color: var(--borda-campo); background: none; color: var(--texto-2); }
+.numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.numeros dt { font-size: 12px; color: var(--texto-2); }
+.numeros dd { font-size: 16px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
 .com-lado { flex: 1; display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr); min-height: 0; }
 .com-lado > :first-child { overflow: auto; min-width: 0; }
 .editor { display: grid; align-content: start; gap: 18px; padding: 24px; }
@@ -834,7 +847,7 @@ details > summary { width: fit-content; min-height: 24px; border-radius: 4px; fo
   .trabalho .abas { padding: 0 20px; gap: 12px; }
   .trabalho .barra { padding: 14px 20px; }
   .trabalho .tabela :is(td, th):first-child { padding-left: 20px; }
-  .passos { padding: 20px; }
+  .trajeto { padding: 20px; }
   .pe { padding: 12px 20px; }
   .tela > .pe { padding-inline: 16px; }
   .com-painel:not(.lado) > .painel { width: 100%; border: 0; }

@@ -534,6 +534,39 @@ test("nova campanha já vem com a sequência, e só entra quem foi marcada", asy
   await waitFor(() => expect(enviados("campanha.adicionar")).toEqual([{ id: 1, empresas: [1] }]));
 });
 
+test("o caminho da campanha mostra cada empresa em um lugar só", async () => {
+  const uma = contrato["campanha.empresas"].resultado[0]!;
+  const e = (id: number, empresa: string, mais: object) => ({ ...uma, id, empresaId: id, empresa, ...mais });
+  respostas["campanha.empresas"] = [
+    e(1, "Espera a primeira", {}),
+    e(2, "Falta confirmar", { passo: 2, estado: "aberto" }),
+    e(3, "Respondeu e parou", { passo: 2, estado: "cancelado", motivo: "respondeu", respondeu: true }),
+    e(4, "Respondeu no fim", { passo: 2, estado: "enviado", enviadoEm: "2026-12-23T12:00:00Z", respondeu: true }),
+    e(5, "Aberta e respondida", { passo: 2, estado: "aberto", motivo: "respondeu", respondeu: true }),
+    e(6, "Recebeu tudo", { passo: 2, estado: "enviado", enviadoEm: "2026-12-23T12:00:00Z" }),
+    e(7, "Pediu para parar", { estado: "cancelado", motivo: "pediu para parar" }),
+    e(8, "Tirada", { estado: "pulado" }),
+    e(9, "Volta a receber", { passo: 2, respondeu: true }),
+  ];
+  await ir("Campanhas");
+  fireEvent.click(await screen.findByRole("tab", { name: "Caminho" }));
+  const quais = async (nome: string) => {
+    fireEvent.click(await screen.findByRole("button", { name: nome }));
+    const empresas = [...document.querySelectorAll(".trajeto-quais .nome")].map((b) => b.textContent);
+    expect(screen.getByRole("button", { name: nome }).getAttribute("aria-expanded")).toBe("true");
+    return empresas;
+  };
+  expect(await quais("Primeira mensagem: 1 empresa esperando a vez")).toEqual(["Espera a primeira"]);
+  expect(await quais("Retorno 1: 2 empresas esperando a vez")).toEqual(["Falta confirmar", "Volta a receber"]);
+  expect(await quais("Fim, sem resposta: 1 empresa")).toEqual(["Recebeu tudo"]);
+  expect(await quais("Se responder, em qualquer passo: 3 empresas")).toEqual(["Respondeu e parou", "Respondeu no fim", "Aberta e respondida"]);
+  expect(await quais("Pararam antes do fim: 2 empresas")).toEqual(["Pediu para parar", "Tirada"]);
+  screen.getByText(/^Parou: pediu para parar/);
+  screen.getByText("Sem resposta em 2 dias, vem o Retorno 1");
+  clicar("Tirada");
+  await waitFor(() => expect(enviados("empresa.abrir")).toContainEqual({ id: 8 }));
+});
+
 test("quem pediu para parar perde os botões de mensagem", async () => {
   await abrirCliente();
   expect(screen.getAllByRole("button", { name: "WhatsApp" }).length).toBeGreaterThan(0);
