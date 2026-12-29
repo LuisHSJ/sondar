@@ -313,7 +313,11 @@ pub fn cartao(c: &Connection, p: &Proposta, preferencias: &Preferencias) -> Resu
         Proposta::Busca { ramo, cidade } => {
             let r = ramos::entender(ramo).map_err(anyhow::Error::msg)?;
             let l = lugares::onde(cidade).map_err(anyhow::Error::msg)?;
-            let maps = if preferencias.buscar_no_maps { "Receita e Google Maps" } else { "Receita" };
+            let maps = match (r.cnaes.is_empty(), preferencias.buscar_no_maps) {
+                (false, true) => "Receita e Google Maps",
+                (false, false) => "Receita",
+                (true, _) => "Google Maps",
+            };
             Cartao::novo("Buscar empresas").com("Ramo", r.nome).com("Cidade", l.rotulo()).com("Onde", maps)
         }
         Proposta::Sobre { pessoa, sobre: s, estilo } => {

@@ -90,24 +90,48 @@ impl Buscador {
         Self { rede, enviar, vez: 0, atual: None }
     }
 
-    /// Começa e devolve o id. Uma busca por vez. Sem cidade, busca no Brasil inteiro.
+    /// Como `iniciar_com`, com as atividades que esta busca já usou antes.
     pub fn iniciar(&mut self, banco: &mut Banco, ramo: &str, cidade: &str, com_maps: bool) -> Result<i64> {
+        self.iniciar_com(banco, ramo, cidade, com_maps, None)
+    }
+
+    /// Começa e devolve o id. Uma busca por vez. Sem cidade, busca no Brasil inteiro. `atividades`: os códigos da Receita
+    /// que a pessoa marcou para um ramo que não tem o próprio.
+    pub fn iniciar_com(&mut self, banco: &mut Banco, ramo: &str, cidade: &str, com_maps: bool, atividades: Option<Vec<String>>) -> Result<i64> {
         if self.atual.is_some() {
             bail!("já há uma busca em andamento. Espere terminar ou pare antes de começar outra");
         }
-        let ramo = ramos::entender(ramo).map_err(anyhow::Error::msg)?;
+        let mut ramo = ramos::entender(ramo).map_err(anyhow::Error::msg)?;
         let cidade = lugares::onde(cidade).map_err(anyhow::Error::msg)?;
-        if ramo.cnaes.is_empty() && !com_maps {
-            bail!("a Receita não reconhece esse ramo, e o Google Maps está desligado. Escolha um ramo da lista");
-        }
         let c = banco.conexao();
+        if ramo.cnaes.is_empty() {
+            ramo.cnaes = match atividades {
+                Some(marcadas) => marcadas,
+                None => buscas::ramo_de_antes(c, &ramo, &cidade)?.map(|r| r.cnaes).unwrap_or_default(),
+            };
+            if ramo.cnaes.iter().any(|x| ramos::descricao(x).is_none()) {
+                bail!("a Receita não tem uma das atividades marcadas");
+            }
+        }
+        let parecidas = ramo.cnaes.is_empty() && !ramos::atividades(&ramo.nome).is_empty();
+        if ramo.cnaes.is_empty() && !com_maps {
+            bail!(if parecidas {
+                "a Receita não reconhece esse ramo pelo nome, e o Google Maps está desligado. Marque uma das atividades parecidas"
+            } else {
+                "a Receita não reconhece esse ramo, e o Google Maps está desligado. Escolha um ramo da lista"
+            });
+        }
         let guardado = if com_maps { buscas::maps_guardado(c, &ramo, &cidade)? } else { None };
         let orcamento = POR_HORA.saturating_sub(buscas::consultas_na_hora(c)?);
 
         let rodando = || Etapa { estado: Estado::Rodando, ..Etapa::default() };
         let mut faltam = vec![];
         let receita = if ramo.cnaes.is_empty() {
-            Etapa::pulada("A Receita não reconhece esse ramo pelo nome. Escolha um da lista para incluir")
+            Etapa::pulada(if parecidas {
+                "A Receita não reconhece esse ramo pelo nome. Para incluir, faça uma nova busca e marque as atividades parecidas"
+            } else {
+                "A Receita não reconhece esse ramo pelo nome. Escolha um da lista para incluir"
+            })
         } else {
             faltam.push(Fonte::Receita);
             Etapa { mensagem: ramos::aviso(&ramo), ..rodando() }
@@ -320,6 +344,50 @@ mod testes {
             _ if e.contains("maps.google") => Ok(resposta(200, e, MAPS)),
             _ => Err(Falha::NaoExiste),
         }
+    }
+
+    #[test]
+    fn a_palavra_que_nao_e_ramo_busca_na_receita_pelas_atividades_marcadas() {
+        let (_d, mut db) = banco();
+        let pedidos = Arc::new(Mutex::new(vec![]));
+        let p = Arc::clone(&pedidos);
+        let (mut b, recebe) = preparar(move |e, _| {
+            p.lock().unwrap().push(e.to_owned());
+            internet(e)
+        });
+        let marcar = |x: &[&str]| Some(x.iter().map(|c| (*c).to_owned()).collect::<Vec<_>>());
+        assert!(b.iniciar_com(&mut db, "Chicotes Elétricos", "Goiânia, GO", true, marcar(&["1"])).is_err());
+        assert!(b.iniciar_com(&mut db, "Chicotes Elétricos", "Goiânia, GO", false, None).unwrap_err().to_string().contains("Marque uma"));
+
+        // Sem marcar, é só o Google Maps, e o aviso diz como incluir a Receita.
+        let id = b.iniciar_com(&mut db, "Chicotes Elétricos", "Goiânia, GO", true, marcar(&[])).unwrap();
+        let busca = ate_o_fim(&mut b, &mut db, &recebe, id);
+        assert_eq!(busca.andamento.receita.estado, Estado::Pulada);
+        assert!(busca.andamento.receita.mensagem.unwrap().contains("marque as atividades parecidas"));
+        assert!(!pedidos.lock().unwrap().iter().any(|e| e.contains("cnae_fiscal")));
+
+        let de_novo = b.iniciar_com(&mut db, "chicotes eletricos", "Goiânia, GO", true, marcar(&["2733300", "2945000"])).unwrap();
+        assert_eq!(de_novo, id);
+        let busca = ate_o_fim(&mut b, &mut db, &recebe, id);
+        assert!(busca.andamento.receita.quantas > 0 && busca.andamento.receita.mensagem.unwrap().contains("a palavra no nome"));
+
+        // Repetir, como na busca acompanhada, usa as mesmas atividades.
+        pedidos.lock().unwrap().clear();
+        b.iniciar(&mut db, "Chicotes Elétricos", "Goiânia, GO", true).unwrap();
+        ate_o_fim(&mut b, &mut db, &recebe, id);
+        assert!(pedidos.lock().unwrap().iter().any(|e| e.contains("cnae_fiscal=2733300,2945000")));
+
+        // Quem tem a palavra no nome passa na frente da nota.
+        let c = db.conexao();
+        c.execute("UPDATE achados SET maps_em = NULL, nome_normal = 'outra', razao_social = NULL", []).unwrap();
+        let ids: Vec<i64> = c.prepare("SELECT id FROM achados ORDER BY id").unwrap().query_map([], |l| l.get(0)).unwrap().map(Result::unwrap).collect();
+        c.execute("UPDATE achados SET nota = 90 WHERE id = ?1", [ids[0]]).unwrap();
+        c.execute("UPDATE achados SET nota = 5, razao_social = 'JPL INDUSTRIA DE CHICOTES ELETRICOS LTDA' WHERE id = ?1", [ids[1]]).unwrap();
+        let q = serde_json::from_value(serde_json::json!({ "busca": id, "texto": "", "filtro": "todas", "noMapa": false, "aproximadas": false, "limite": 100 })).unwrap();
+        let itens: Vec<i64> = achados::consultar(c, &q, chrono::Local::now().date_naive()).unwrap().1.iter().map(|a| a.id).collect();
+        let lugar = |x: i64| itens.iter().position(|i| *i == x).unwrap();
+        assert!(lugar(ids[1]) == 0 && lugar(ids[0]) == 1);
+        assert_eq!(achados::previa(c, id, Pesos::default(), 5).unwrap()[0].id, ids[1]);
     }
 
     #[test]

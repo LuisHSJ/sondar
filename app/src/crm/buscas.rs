@@ -144,9 +144,19 @@ pub fn alvo(c: &Connection, id: i64) -> Result<(Ramo, Cidade)> {
     Ok((serde_json::from_str(&r)?, serde_json::from_str(&k)?))
 }
 
+fn chave(ramo: &Ramo, cidade: &Cidade) -> String {
+    format!("{}|{}", texto::normalizar(&ramo.nome), cidade.codigo)
+}
+
+/// O ramo como ficou na última vez que esta busca rodou, com as atividades marcadas.
+pub fn ramo_de_antes(c: &Connection, ramo: &Ramo, cidade: &Cidade) -> Result<Option<Ramo>> {
+    let texto: Option<String> = c.query_row("SELECT ramo FROM buscas WHERE chave = ?1", [chave(ramo, cidade)], |l| l.get(0)).optional()?;
+    Ok(texto.map(|t| serde_json::from_str(&t)).transpose()?)
+}
+
 /// Cria ou reabre a busca desse ramo e cidade, já marcada como rodando.
 pub fn iniciar(c: &Connection, ramo: &Ramo, cidade: &Cidade, andamento: &Andamento) -> Result<i64> {
-    let chave = format!("{}|{}", texto::normalizar(&ramo.nome), cidade.codigo);
+    let chave = chave(ramo, cidade);
     // Quando o Maps não é consultado de novo, valem as áreas da última vez.
     let recomeca = andamento.maps.estado == Estado::Rodando;
     // As novas que a pessoa já viu deixam de ser novas. As que ninguém viu continuam esperando.
@@ -169,7 +179,7 @@ pub fn maps_guardado(c: &Connection, ramo: &Ramo, cidade: &Cidade) -> Result<Opt
     let texto: Option<String> = c.query_row(
         "SELECT andamento FROM buscas WHERE chave = ?1 AND maps_em >= ?2
             AND json_extract(andamento, '$.maps.estado') = 'pronta' AND areas <> '[]'",
-        params![format!("{}|{}", texto::normalizar(&ramo.nome), cidade.codigo), desde],
+        params![chave(ramo, cidade), desde],
         |l| l.get(0),
     )
     .optional()?;

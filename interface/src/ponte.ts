@@ -547,6 +547,9 @@ export interface EtapaBusca {
   mensagem: string | null;
 }
 
+/** Um código da Receita, com o exemplo do IBGE em que a palavra aparece. */
+export interface Atividade { codigo: string; nome: string; exemplo: string }
+
 export interface Busca {
   id: number;
   ramo: string;
@@ -690,7 +693,9 @@ export interface Metodos {
   "empresa.conferirCnpj": PorId;
   "achar.abrir": { parametros: Vazio; resultado: { buscas: Busca[]; pesos: Pesos; modelos: ModeloDaNota[]; /** Quem aparece primeiro com estes pesos, em uma frase. */ primeiro: string } };
   "achar.opcoes": { parametros: Vazio; resultado: { ramos: string[]; cidades: string[] } };
-  "achar.iniciar": { parametros: { ramo: string; cidade: string }; resultado: number };
+  /** Os códigos da Receita em que essa palavra aparece. Vazio se o ramo já tem código. */
+  "achar.atividades": { parametros: { ramo: string }; resultado: Atividade[] };
+  "achar.iniciar": { parametros: { ramo: string; cidade: string; /** Os códigos marcados. Nulo repete os da última vez. */ atividades: string[] | null }; resultado: number };
   "achar.parar": { parametros: Vazio; resultado: null };
   "achar.listar": {
     parametros: { busca: number; texto: string; filtro: FiltroAchados; /** Só as que têm posição. */ noMapa: boolean; /** No mapa, também as do CEP. */ aproximadas: boolean; limite: number };

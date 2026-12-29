@@ -105,7 +105,11 @@ pub enum Pedido {
     #[serde(rename = "achar.opcoes")]
     OpcoesAchar {},
     #[serde(rename = "achar.iniciar")]
-    IniciarBusca { ramo: String, cidade: String },
+    /// `atividades`: os códigos marcados para um ramo que a Receita não tem. Nulo repete os da última vez.
+    IniciarBusca { ramo: String, cidade: String, atividades: Option<Vec<String>> },
+    /// Os códigos da Receita em que essa palavra aparece.
+    #[serde(rename = "achar.atividades")]
+    AtividadesParecidas { ramo: String },
     #[serde(rename = "achar.parar")]
     PararBusca {},
     #[serde(rename = "achar.listar")]
@@ -1294,9 +1298,10 @@ impl Ponte {
                 json!({ "buscas": buscas::todas(c)?, "pesos": pesos, "modelos": nota::MODELOS, "primeiro": pesos.quem_vem_primeiro() })
             },
             P::OpcoesAchar {} => json!({ "ramos": ramos::nomes(), "cidades": lugares::nomes() }),
-            P::IniciarBusca { ramo, cidade } => {
+            P::AtividadesParecidas { ramo } => json(ramos::atividades(&ramo))?,
+            P::IniciarBusca { ramo, cidade, atividades } => {
                 let com_maps = Preferencias::ler(&self.banco)?.buscar_no_maps;
-                json(self.buscador.iniciar(&mut self.banco, &ramo, &cidade, com_maps)?)?
+                json(self.buscador.iniciar_com(&mut self.banco, &ramo, &cidade, com_maps, atividades)?)?
             }
             P::PararBusca {} => nada(self.buscador.parar(c))?,
             P::ListarAchados(consulta) => {

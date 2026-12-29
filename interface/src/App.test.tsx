@@ -501,6 +501,7 @@ test("a importação só grava depois da prévia e do clique", async () => {
 });
 
 test("buscar envia o ramo e a cidade, e o erro aparece junto do formulário", async () => {
+  respostas["achar.atividades"] = [];
   respostas["achar.abrir"] = { ...contrato["achar.abrir"].resultado, buscas: [] };
   await ir("Achar empresas");
   await screen.findByRole("heading", { name: "Que empresas você procura?" });
@@ -512,10 +513,22 @@ test("buscar envia o ramo e a cidade, e o erro aparece junto do formulário", as
   falhar = {};
   clicar("Buscar");
   await waitFor(() => expect(enviados("achar.abrir").length).toBeGreaterThan(1));
-  expect(enviados("achar.iniciar")[1]).toEqual({ ramo: "Padarias", cidade: "Bom Jesus" });
+  expect(enviados("achar.iniciar")[1]).toEqual({ ramo: "Padarias", cidade: "Bom Jesus", atividades: null });
+});
+
+test("um ramo que a Receita não tem mostra as atividades parecidas, e só as marcadas vão na busca", async () => {
+  respostas["achar.abrir"] = { ...contrato["achar.abrir"].resultado, buscas: [] };
+  await ir("Achar empresas");
+  await screen.findByRole("heading", { name: "Que empresas você procura?" });
+  escrever("Ramo", "chicotes elétricos");
+  const opcoes = within(await screen.findByRole("group", { name: "Marque o que interessa para buscar também na Receita" }));
+  fireEvent.click(opcoes.getByRole("checkbox", { name: /^Fabricação de chicotes elétricos/ }));
+  clicar("Buscar");
+  await waitFor(() => expect(enviados("achar.iniciar")).toEqual([{ ramo: "chicotes elétricos", cidade: "", atividades: ["2733300"] }]));
 });
 
 test("sem cidade, a busca é no Brasil inteiro e cada empresa mostra a cidade dela", async () => {
+  respostas["achar.atividades"] = [];
   const { buscas } = contrato["achar.abrir"].resultado;
   const lista = contrato["achar.listar"].resultado;
   const pais = { cidade: "Brasil inteiro", paisInteiro: true, rodando: false };
@@ -532,7 +545,7 @@ test("sem cidade, a busca é no Brasil inteiro e cada empresa mostra a cidade de
   escrever("Cidade", "");
   escrever("Ramo", "Padarias");
   clicar("Buscar");
-  await waitFor(() => expect(enviados("achar.iniciar")).toEqual([{ ramo: "Padarias", cidade: "" }]));
+  await waitFor(() => expect(enviados("achar.iniciar")).toEqual([{ ramo: "Padarias", cidade: "", atividades: null }]));
 });
 
 test("durante uma busca não dá para começar outra, e dá para parar", async () => {

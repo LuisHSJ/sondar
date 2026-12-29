@@ -36,6 +36,7 @@ const METODOS: Record<keyof Metodos, true> = {
   "empresa.conferirCnpj": true,
   "achar.abrir": true,
   "achar.opcoes": true,
+  "achar.atividades": true,
   "achar.iniciar": true,
   "achar.parar": true,
   "achar.listar": true,

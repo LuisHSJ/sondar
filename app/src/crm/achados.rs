@@ -162,6 +162,19 @@ pub fn da_empresa(c: &Connection, empresa: i64) -> Result<Option<Achado>> {
     Ok(c.prepare_cached(&sql)?.query_row([empresa], ler).optional()?)
 }
 
+/// Quantas palavras da busca a empresa tem no nome, em SQL. O Google já procura pela palavra: as dele valem todas.
+/// Zero para todas quando o ramo tem código próprio.
+fn certeza(c: &Connection, busca: i64) -> Result<String> {
+    // Só letras e números, por causa do `normalizar`: dá para pôr direto no SQL.
+    let palavras = if super::buscas::existe(c, busca)? { crate::fontes::ramos::no_nome(&super::buscas::alvo(c, busca)?.0) } else { vec![] };
+    if palavras.is_empty() {
+        // Um número solto no ORDER BY seria o número de uma coluna.
+        return Ok("(SELECT 0)".into());
+    }
+    let no_nome = palavras.iter().map(|p| format!("(' ' || a.nome_normal || ' ' || lower(coalesce(a.razao_social, '')) LIKE '% {p}%')")).collect::<Vec<_>>().join(" + ");
+    Ok(format!("iif(a.maps_em IS NOT NULL, {}, {no_nome})", palavras.len()))
+}
+
 pub fn consultar(c: &Connection, q: &Consulta, hoje: NaiveDate) -> Result<(i64, Vec<Achado>)> {
     const ONDE: &str = "a.id IN (SELECT achado_id FROM buscas_achados WHERE busca_id = :busca)
         AND a.descartado = (:filtro = 'descartadas')
@@ -197,10 +210,11 @@ pub fn consultar(c: &Connection, q: &Consulta, hoje: NaiveDate) -> Result<(i64, 
         named_params! { ":busca": q.busca, ":filtro": filtro, ":texto": texto, ":desde": desde, ":no_mapa": q.no_mapa, ":aproximadas": q.aproximadas },
         |l| l.get(0),
     )?;
+    let certeza = certeza(c, q.busca)?;
     let itens = listar(
         c,
         // As que já foram para o CRM vão para o fim, para a próxima leva ficar no topo. Empate: quem tem mais avaliações, depois o mais novo.
-        &format!("SELECT {CAMPOS} WHERE {ONDE} ORDER BY a.empresa_id IS NOT NULL, a.nota DESC, a.avaliacoes DESC, a.abertura DESC, a.id LIMIT :limite"),
+        &format!("SELECT {CAMPOS} WHERE {ONDE} ORDER BY a.empresa_id IS NOT NULL, {certeza} DESC, a.nota DESC, a.avaliacoes DESC, a.abertura DESC, a.id LIMIT :limite"),
         named_params! { ":busca": q.busca, ":filtro": filtro, ":texto": texto, ":desde": desde, ":no_mapa": q.no_mapa, ":aproximadas": q.aproximadas, ":limite": q.limite.min(2000) },
         ler,
     )?;
@@ -520,18 +534,14 @@ pub struct Previa {
 
 /// As primeiras da busca com estes pesos, sem guardar nada.
 pub fn previa(c: &Connection, busca: i64, pesos: Pesos, quantas: usize) -> Result<Vec<Previa>> {
-    let todas = listar(
-        c,
-        &format!(
-            "SELECT {CAMPOS} WHERE a.id IN (SELECT achado_id FROM buscas_achados WHERE busca_id = ?1) AND a.descartado = 0 AND a.empresa_id IS NULL
-             ORDER BY a.nota DESC, a.avaliacoes DESC, a.abertura DESC, a.id"
-        ),
-        [busca],
-        ler,
-    )?;
+    const DELA: &str = "a.id IN (SELECT achado_id FROM buscas_achados WHERE busca_id = ?1) AND a.descartado = 0 AND a.empresa_id IS NULL";
+    let certeza = certeza(c, busca)?;
+    let todas = listar(c, &format!("SELECT {CAMPOS} WHERE {DELA} ORDER BY {certeza} DESC, a.nota DESC, a.avaliacoes DESC, a.abertura DESC, a.id"), [busca], ler)?;
+    let certas: std::collections::HashMap<i64, i64> =
+        listar(c, &format!("SELECT a.id, {certeza} FROM achados a WHERE {DELA}"), [busca], |l| Ok((l.get(0)?, l.get(1)?)))?.into_iter().collect();
     let mut todas: Vec<_> = todas.into_iter().enumerate().map(|(i, a)| (nota_de(&a, pesos), i + 1, a)).collect();
     todas.sort_by(|(m, _, a), (n, _, b)| {
-        (n.nota, b.avaliacoes, &b.abertura, a.id).cmp(&(m.nota, a.avaliacoes, &a.abertura, b.id))
+        (certas[&b.id], n.nota, b.avaliacoes, &b.abertura, a.id).cmp(&(certas[&a.id], m.nota, a.avaliacoes, &a.abertura, b.id))
     });
     Ok(todas.into_iter().take(quantas).map(|(n, antes, a)| Previa { id: a.id, nome: a.nome, nota: n.nota, motivos: n.motivos, antes }).collect())
 }
@@ -833,7 +843,7 @@ mod testes {
     }
 
     fn com_site(c: &Connection, id_maps: &str, site: &str) -> i64 {
-        c.execute("INSERT OR IGNORE INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', 'x', 'y', '2026-12-23', '{}')", []).unwrap();
+        c.execute("INSERT OR IGNORE INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', ?1, ?2, '2026-12-23', '{}')", [serde_json::to_string(&ramos::entender("dentista").unwrap()).unwrap(), serde_json::to_string(&cidade()).unwrap()]).unwrap();
         let a = por(c, Fonte::Maps, Registro { site: Some(site.into()), ..maps(id_maps, id_maps, "", "") });
         c.execute("INSERT INTO buscas_achados (busca_id, achado_id) VALUES (1, ?1)", [a]).unwrap();
         a
@@ -993,7 +1003,7 @@ mod testes {
     fn a_previa_da_nota_mostra_a_ordem_que_a_lista_teria() {
         let (_d, b) = banco();
         let c = b.conexao();
-        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', 'x', 'y', '2026-12-23', '{}')", []).unwrap();
+        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', ?1, ?2, '2026-12-23', '{}')", [serde_json::to_string(&ramos::entender("dentista").unwrap()).unwrap(), serde_json::to_string(&cidade()).unwrap()]).unwrap();
         for i in 1..=6_i64 {
             let r = Registro { nota_google: Some(4.5), avaliacoes: Some(i * 12), site: (i % 2 == 0).then(|| "https://a.com".into()), ..maps(&format!("Loja {i}"), &format!("m{i}"), "", "") };
             let a = por(c, Fonte::Maps, r);
@@ -1017,7 +1027,7 @@ mod testes {
         use crate::fontes::ceps::Cep;
         let (_d, b) = banco();
         let c = b.conexao();
-        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', 'x', 'y', '2026-12-23', '{}')", []).unwrap();
+        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', ?1, ?2, '2026-12-23', '{}')", [serde_json::to_string(&ramos::entender("dentista").unwrap()).unwrap(), serde_json::to_string(&cidade()).unwrap()]).unwrap();
         let do_google = Registro { posicao: Some(Posicao { lat: -22.9, lon: -48.4 }), ..maps("Google", "m1", "", "18602060") };
         for a in [por(c, Fonte::Maps, do_google), por(c, Fonte::Receita, receita("Alfa", "11222333000181", "", "18602060")), por(c, Fonte::Receita, receita("Beta", "11444777000161", "", "18600000"))] {
             c.execute("INSERT INTO buscas_achados (busca_id, achado_id) VALUES (1, ?1)", [a]).unwrap();
@@ -1047,7 +1057,7 @@ mod testes {
     fn quem_ja_foi_adicionada_vai_para_o_fim() {
         let (_d, b) = banco();
         let c = b.conexao();
-        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', 'x', 'y', '2026-12-23', '{}')", []).unwrap();
+        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', ?1, ?2, '2026-12-23', '{}')", [serde_json::to_string(&ramos::entender("dentista").unwrap()).unwrap(), serde_json::to_string(&cidade()).unwrap()]).unwrap();
         for (nome, id) in [("Boa", "m1"), ("Outra", "m2")] {
             let a = por(c, Fonte::Maps, maps(nome, id, "", ""));
             c.execute("INSERT INTO buscas_achados (busca_id, achado_id) VALUES (1, ?1)", [a]).unwrap();
@@ -1065,7 +1075,7 @@ mod testes {
     fn filtra_so_rede_social_e_poucas_avaliacoes_e_reve_analise_antiga() {
         let (_d, b) = banco();
         let c = b.conexao();
-        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', 'x', 'y', '2026-12-23', '{}')", []).unwrap();
+        c.execute("INSERT INTO buscas (id, chave, ramo, cidade, em, andamento) VALUES (1, 'x', ?1, ?2, '2026-12-23', '{}')", [serde_json::to_string(&ramos::entender("dentista").unwrap()).unwrap(), serde_json::to_string(&cidade()).unwrap()]).unwrap();
         let (site, rede) = (Some("https://a.com".to_owned()), Some("https://www.instagram.com/x/".to_owned()));
         for (nome, site, rede, avaliacoes) in [("Rede", None, rede.clone(), Some(9)), ("Os dois", site, rede, Some(10)), ("Nada", None, None, None)] {
             let a = por(c, Fonte::Maps, Registro { site, rede, avaliacoes, ..maps(nome, nome, "", "") });

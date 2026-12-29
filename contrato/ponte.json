@@ -3,7 +3,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "1.1.0",
+      "versao": "1.2.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -134,7 +134,7 @@
     "parametros": {},
     "resultado": {
       "nome": "Sondar",
-      "versao": "1.1.0",
+      "versao": "1.2.0",
       "pastaDados": "C:\\Users\\Ana\\AppData\\Local\\MeuCRM",
       "ultimaCopia": {
         "arquivo": "crm-2026-12-23-160000000-manual.db",
@@ -1628,10 +1628,28 @@
       ]
     }
   },
+  "achar.atividades": {
+    "parametros": {
+      "ramo": "chicotes elétricos"
+    },
+    "resultado": [
+      {
+        "codigo": "2733300",
+        "nome": "Fabricação de fios, cabos e condutores elétricos isolados",
+        "exemplo": "Fabricação de chicotes elétricos, exceto para veículos"
+      },
+      {
+        "codigo": "2945000",
+        "nome": "Fabricação de material elétrico e eletrônico para veículos automotores, exceto baterias",
+        "exemplo": "Fabricação de jogos de fios para velas de ignição e outros chicotes elétricos para veículos automotores"
+      }
+    ]
+  },
   "achar.iniciar": {
     "parametros": {
       "ramo": "Padarias",
-      "cidade": "Goiânia, GO"
+      "cidade": "Goiânia, GO",
+      "atividades": null
     },
     "resultado": 2
   },

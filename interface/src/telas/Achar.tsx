@@ -3,7 +3,7 @@ import { andarNaLista, Atencao, Bloco, BotaoComMotivo, Campo, ComPainel, Erro, E
 import { Avisar, mensagemDe, useDados, useTentar } from "../dados";
 import { data, plural, quando, telefone } from "../formato";
 import { IconeFora, IconeMais, IconePontos } from "../Icones";
-import { pedir, type Achado, type Busca, type EtapaBusca, type FiltroAchados, type Metodos, type ModeloDaNota, type Motivo, type Pesos, type PreviaDaNota } from "../ponte";
+import { pedir, type Achado, type Atividade, type Busca, type EtapaBusca, type FiltroAchados, type Metodos, type ModeloDaNota, type Motivo, type Pesos, type PreviaDaNota } from "../ponte";
 import { useDepoisDeAdicionar } from "./Aparelho";
 import { Mapa } from "./Mapa";
 
@@ -42,6 +42,24 @@ function melhores(livres: readonly Achado[]): number[] {
 type Abrir = (empresa: number | null) => void;
 
 /** "Padarias em Goiânia, GO" ou "Padarias no Brasil inteiro". */
+/** Espera a pessoa parar de digitar. As de um texto antigo não servem para o novo. */
+function useParecidas(ramo: string): Atividade[] {
+  const [achadas, setAchadas] = useState<{ ramo: string; lista: Atividade[] }>({ ramo: "", lista: [] });
+  useEffect(() => {
+    if (ramo.trim().length < 3) return;
+    let vale = true;
+    const espera = setTimeout(() => {
+      // Sem a lista, a busca continua funcionando pelo Google Maps.
+      pedir("achar.atividades", { ramo }).then((lista) => vale && setAchadas({ ramo, lista }), () => {});
+    }, 350);
+    return () => {
+      vale = false;
+      clearTimeout(espera);
+    };
+  }, [ramo]);
+  return achadas.ramo === ramo ? achadas.lista : [];
+}
+
 const nomeDa = (b: Busca) => `${b.ramo} ${b.paisInteiro ? "no" : "em"} ${b.cidade}`;
 
 /** Empresas novas que a pessoa ainda não viu. */
@@ -84,8 +102,8 @@ export function Achar({ abrir, verMapa, ligarMapa, visivel, aoLado, verMensagens
   const rodando = emCurso !== undefined;
   const procurando = dados !== null && (nova || !busca);
 
-  const comecar = useCallback(async (ramo: string, cidade: string) => {
-    const id = await pedir("achar.iniciar", { ramo, cidade });
+  const comecar = useCallback(async (ramo: string, cidade: string, atividades: string[] | null = null) => {
+    const id = await pedir("achar.iniciar", { ramo, cidade, atividades });
     setEscolhida(id);
     setNova(false);
     await recarregar();
@@ -129,7 +147,7 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
   /** Quem aparece primeiro com a nota de hoje. */
   primeiro: string;
   mudarPesos: () => void;
-  comecar: (ramo: string, cidade: string) => Promise<void>;
+  comecar: (ramo: string, cidade: string, atividades: string[] | null) => Promise<void>;
   /** Volta para a busca que já existe. */
   desistir?: () => void;
 }) {
@@ -138,13 +156,16 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
   const [cidade, setCidade] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
+  const parecidas = useParecidas(ramo);
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     if (ocupado) return;
     setOcupado(true);
     setErro(null);
     try {
-      await comecar(ramo, cidade);
+      // Sem a lista na tela, a pessoa não escolheu: valem as atividades da última vez.
+      await comecar(ramo, cidade, parecidas.length > 0 ? parecidas.filter((a) => marcadas.has(a.codigo)).map((a) => a.codigo) : null);
     } catch (falha) {
       setErro(mensagemDe(falha));
       setOcupado(false);
@@ -168,6 +189,25 @@ const NovaBusca = memo(function NovaBusca({ opcoes, primeiro, mudarPesos, comeca
             ? <><span className="forte">Só nessa cidade.</span> Para buscar no Brasil inteiro, deixe a cidade em branco.</>
             : <><span className="forte">Sem cidade, a busca é no Brasil inteiro</span> e traz só uma parte das empresas. Para ver mais, escolha uma cidade.</>}</p>
         </div>
+        {parecidas.length > 0 && (
+          <fieldset className="parecidas">
+            <legend>Marque o que interessa para buscar também na Receita</legend>
+            <p>Ela não tem um ramo com esse nome, mas a palavra aparece nestas atividades. Sem marcar, a busca é só no Google Maps.</p>
+            <div>
+              {parecidas.map((a) => (
+                <label key={a.codigo} className="marcar">
+                  <input type="checkbox" checked={marcadas.has(a.codigo)} onChange={(e) => {
+                    const novas = new Set(marcadas);
+                    if (e.target.checked) novas.add(a.codigo);
+                    else novas.delete(a.codigo);
+                    setMarcadas(novas);
+                  }} />
+                  <span>{a.exemplo}{a.nome.toLowerCase() !== a.exemplo.toLowerCase() && <small>{a.nome}</small>}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {erro && <Erro>{erro}</Erro>}
         <div className="sobre-a-busca">
           <section>

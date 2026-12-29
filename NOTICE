@@ -21,7 +21,7 @@ Dados incluídos no app:
 
 - app/dados/municipios.txt vem de https://github.com/kelvins/municipios-brasileiros
   (MIT, Copyright (c) 2016 Kelvin S. do Prado), com o mesmo texto de licença abaixo.
-- app/dados/cnaes.txt vem da API de CNAE do IBGE, https://servicodados.ibge.gov.br
+- app/dados/cnaes.txt e app/dados/atividades.txt vêm da API de CNAE do IBGE, https://servicodados.ibge.gov.br
 
 A letra do app é a Geist, https://github.com/vercel/geist-font, incluída pelo pacote @fontsource-variable/geist
 (SIL Open Font License 1.1). O texto da licença está em interface/public/LICENCA-GEIST.txt e vai junto com o app.
