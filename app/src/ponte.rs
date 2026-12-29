@@ -34,7 +34,7 @@ use crate::crm::sozinho::{self as regras_do_modo, Modo};
 use crate::crm::nota::{self, Pesos, PesosAntigos};
 use crate::crm::{
     achados, arquivos, assistente, bloqueios, buscas, campanhas, captura, contatos, conversa, empresas, envio, escrita, eventos, exportar, fila, importar, meu_negocio, negocios,
-    numeros, responder, resultados, resumo, saindo, tarefas,
+    numeros, onde_parou, responder, resultados, resumo, saindo, tarefas,
 };
 use crate::fontes::{Rede, lugares, ramos};
 use crate::ia::chave::{self, PorChave};
@@ -183,6 +183,9 @@ pub enum Pedido {
     MarcarAutomatica { id: i64, automatica: bool },
     #[serde(rename = "empresa.resumo")]
     ResumoDaEmpresa { id: i64 },
+    /// A IA resume a conversa em uma linha. Leva segundos.
+    #[serde(rename = "empresa.ondeParou")]
+    OndeParou { id: i64 },
     #[serde(rename = "teste.entrar")]
     EntrarNoTeste { numero: String },
     #[serde(rename = "teste.sair")]
@@ -473,6 +476,8 @@ pub struct Ponte {
     escrevendo: HashSet<i64>,
     /// As mensagens recebidas que a IA está respondendo agora.
     respondendo: HashSet<i64>,
+    /// As empresas com a conversa sendo resumida.
+    resumindo: HashSet<i64>,
     sozinho: sozinho::Sozinho,
     assistente: Assistente,
     consulta: Consulta,
@@ -566,7 +571,7 @@ impl Ponte {
         let buscador = Buscador::novo(Arc::clone(&rede), Arc::clone(&enviar));
         ceps::limpar(&reais.raiz);
         let consulta = Consulta::nova(Segredo::em(reais.segredos.join("consulta")));
-        let mut ponte = Self { consulta, banco, caminhos, reais, teste, sistema, rede, buscador, ceps: ceps::Ceps::default(), motor, enviar, escrevendo: HashSet::new(), respondendo: HashSet::new(), sozinho: sozinho::Sozinho::default(), assistente: Assistente::default(), dados: 0, whatsapp: Whatsapp::default(),
+        let mut ponte = Self { consulta, banco, caminhos, reais, teste, sistema, rede, buscador, ceps: ceps::Ceps::default(), motor, enviar, escrevendo: HashSet::new(), respondendo: HashSet::new(), resumindo: HashSet::new(), sozinho: sozinho::Sozinho::default(), assistente: Assistente::default(), dados: 0, whatsapp: Whatsapp::default(),
             telefonia, aparelho: aparelho::Aparelho::default(), voz, audios: audios::Audios::default(), lembretes: lembretes::Lembretes::default(), regras: regras::Vigia::default(), versao: versao::Versao::default(), acompanhar: acompanhar::Acompanhar::default(), saidas: vec![] };
         ponte.rever_sites()?;
         ponte.limpar_arquivos()?;
@@ -627,6 +632,15 @@ impl Ponte {
                 self.banco.escrever(|c| responder::guardar(c, evento, &s))?;
                 json(s)
             });
+            return Some(resposta(pedido, r));
+        }
+        if let Novidade::Resumida { pedido, dados, empresa, conversa, gasto, resultado } = novidade {
+            self.anotar_gasto("resposta", &gasto);
+            if dados != self.dados {
+                return Some(resposta(pedido, Err(anyhow::anyhow!("os dados foram trocados enquanto a IA lia a conversa"))));
+            }
+            self.resumindo.remove(&empresa);
+            let r = resultado.map_err(anyhow::Error::msg).and_then(|t| json(self.banco.escrever(|c| onde_parou::guardar(c, empresa, &conversa, &t))?));
             return Some(resposta(pedido, r));
         }
         if let Novidade::Respondida { dados, evento, gasto, resultado } = novidade {
@@ -829,6 +843,23 @@ impl Ponte {
         Ok(())
     }
 
+    fn resumir(&mut self, pedido: u64, empresa: i64) -> Result<()> {
+        let p = Preferencias::ler(&self.banco)?;
+        anyhow::ensure!(p.responder_com_ia, "as respostas com IA estão desligadas. Ligue em Configurações");
+        anyhow::ensure!(!self.resumindo.contains(&empresa), "a IA já está lendo esta conversa");
+        let hoje = chrono::Local::now().date_naive();
+        escrita::conferir_limite(self.banco.conexao(), &p, hoje)?;
+        let conversa = Box::new(onde_parou::preparar(self.banco.conexao(), empresa, hoje)?);
+        let (motor, enviar, dados) = (self.motor(&p), Arc::clone(&self.enviar), self.dados);
+        em_segundo_plano("ia-resumo", move || {
+            let (gasto, resultado) = catch_unwind(AssertUnwindSafe(|| onde_parou::resumir(&*motor, p.modelo_ia, &conversa)))
+                .unwrap_or_else(|_| (vec![], Err("o resumo falhou de forma inesperada".into())));
+            enviar(Novidade::Resumida { pedido, dados, empresa, conversa, gasto, resultado });
+        })?;
+        self.resumindo.insert(empresa);
+        Ok(())
+    }
+
     /// O resumo aparece até a pessoa fechar, uma vez por semana.
     fn semana(&self, hoje: chrono::NaiveDate) -> Result<Option<resultados::Semana>> {
         if self.banco.ler_configuracao::<String>(SEMANA_VISTA)?.is_some_and(|v| v == resultados::segunda(hoje).to_string()) {
@@ -968,6 +999,7 @@ impl Ponte {
             })),
             Pedido::GerarMensagem { id } => Some(self.gerar(Some(mensagem.id), id)),
             Pedido::GerarResposta { id, ref respostas } => Some(self.responder(mensagem.id, id, respostas)),
+            Pedido::OndeParou { id } => Some(self.resumir(mensagem.id, id)),
             Pedido::SituacaoDaIa {} => Some(self.ver_motor(mensagem.id)),
             Pedido::EscolherPastaCopias {} => Some(self.escolher(mensagem.id, Escolha::Pasta)),
             Pedido::Restaurar { arquivo: None } => Some(self.escolher(mensagem.id, Escolha::Copia)),
@@ -1210,7 +1242,7 @@ impl Ponte {
             }
 
             // Atendido antes, em `atender`.
-            P::ConferirCnpj { .. } | P::GerarMensagem { .. } | P::GerarResposta { .. } | P::SituacaoDaIa {}
+            P::ConferirCnpj { .. } | P::GerarMensagem { .. } | P::GerarResposta { .. } | P::OndeParou { .. } | P::SituacaoDaIa {}
             | P::EnviarMensagem { .. } | P::EnviarResposta { .. } => Value::Null,
 
             P::ConferirResposta { id, saiu } => nada(self.banco.escrever(|c| saindo::conferir(c, id, saiu)))?,
@@ -1421,6 +1453,7 @@ impl Ponte {
         self.dados += 1;
         self.escrevendo.clear();
         self.respondendo.clear();
+        self.resumindo.clear();
         self.sozinho = sozinho::Sozinho::default();
         self.recomecar_audios();
         self.whatsapp = Whatsapp::default();
@@ -1446,6 +1479,7 @@ impl Ponte {
             self.dados += 1;
             self.escrevendo.clear();
             self.respondendo.clear();
+            self.resumindo.clear();
             self.sozinho = sozinho::Sozinho::default();
             self.recomecar_audios();
             self.parar_ceps();
@@ -1818,7 +1852,11 @@ mod testes {
                 eventos::registrar(c, 61, None, "mensagemEnviada", "Oi, tudo bem?").unwrap();
                 eventos::registrar(c, 61, None, "mensagemRecebida", "Escolha uma opção:\n1 - Agendamento\n2 - Falar com atendente").unwrap();
             }
+            if metodo == "empresa.ondeParou" {
+                eventos::registrar(p.banco.conexao(), 1, None, "mensagemRecebida", "Quero ver um exemplo").unwrap();
+            }
             if metodo == "empresa.abrir" {
+                p.banco.conexao().execute("UPDATE empresas SET onde_parou = ?1", [json!({ "texto": "x", "em": "2026-12-23T13:00:00Z", "leu": "" }).to_string()]).unwrap();
                 assert_eq!(certo(&mut p, "campanha.adicionar", json!({ "id": 1, "empresas": [1] })), 1);
             }
             if metodo.starts_with("audio.") {
@@ -1859,6 +1897,24 @@ mod testes {
     fn dizer(p: &mut Ponte, texto: &str) -> Value {
         let corpo = json!({ "id": 7, "metodo": "assistente.dizer", "parametros": { "texto": texto, "tela": "Hoje", "empresaId": null } }).to_string();
         serde_json::from_str(&p.atender(&corpo).0.unwrap()).unwrap()
+    }
+
+    #[test]
+    fn resumir_a_conversa_pede_a_permissao_conta_o_gasto_e_fica_na_ficha() {
+        let (_d, mut p) = ponte();
+        povoar(&mut p);
+        eventos::registrar(p.banco.conexao(), 1, None, "mensagemRecebida", "Me manda um exemplo").unwrap();
+        certo(&mut p, "preferencias.salvar", json!({ "responderComIa": false }));
+        assert!(resposta(&mut p, "empresa.ondeParou", json!({ "id": 1 }))["erro"].as_str().unwrap().contains("desligadas"));
+        certo(&mut p, "preferencias.salvar", json!({ "responderComIa": true }));
+        certo(&mut p, "empresa.ondeParou", json!({ "id": 1 }));
+        let ficha = certo(&mut p, "empresa.abrir", json!({ "id": 1 }));
+        assert_eq!((&ficha["ondeParou"]["texto"], &ficha["ondeParou"]["atual"]), (&json!("Oi! Posso te mostrar um exemplo de site?"), &json!(true)));
+        assert_eq!(escrita::gasto_do_mes(p.banco.conexao(), "resposta", chrono::Local::now().date_naive()).unwrap().pedidos, 1);
+        // A que falha libera a próxima.
+        for _ in 0..2 {
+            assert!(resposta(&mut p, "empresa.ondeParou", json!({ "id": 1 }))["erro"].as_str().unwrap().contains("cabou"));
+        }
     }
 
     #[test]

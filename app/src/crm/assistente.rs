@@ -134,7 +134,7 @@ fn sim(s: bool) -> &'static str {
 
 const SEMANA: [&str; 7] = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
 
-fn dia_por_extenso(d: NaiveDate) -> String {
+pub(super) fn dia_por_extenso(d: NaiveDate) -> String {
     format!("{}, {}", SEMANA[d.weekday().num_days_from_monday() as usize], d.format("%d/%m/%Y"))
 }
 

@@ -47,10 +47,12 @@ type Aberta =
   | { tipo: "bloquear" };
 
 /** A ficha, em um painel: a tela de onde a pessoa veio continua à vista. */
-export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
+export function Cliente({ id, daTela, comIa, aoFechar, abrir, mudou, anotando }: {
   id: number;
   /** Muda quando a tela ao lado muda algo desta empresa. */
   daTela: number;
+  /** A pessoa deixou a IA ler as conversas. */
+  comIa: boolean;
   aoFechar: () => void;
   abrir: (id: number) => void;
   mudou: () => void;
@@ -74,6 +76,7 @@ export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
   const [ligou, setLigou] = useState(0);
   /** O tipo à mostra no histórico. Sem nenhum, aparece tudo. */
   const [so, setSo] = useState<string | null>(null);
+  const [resumindo, setResumindo] = useState(false);
   const tentar = useTentar();
   const fechar = () => setJanela(null);
   const etapas = funil.dados?.etapas ?? [];
@@ -95,7 +98,14 @@ export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
   const negocio = ficha.negocios.find((n) => n.situacao === "aberto");
   const etapa = etapas.find((e) => e.id === negocio?.etapaId)?.nome;
   const [ultima] = ficha.eventos.filter((e) => e.tipo === "mensagemEnviada" || e.tipo === "mensagemRecebida");
-  const situacao = bloqueada ? "Fora das campanhas" : [etapa, ultima?.tipo === "mensagemRecebida" && !ultima.automatica && `respondeu ${quando(ultima.em)}`].filter(Boolean).join(", ");
+  const situacao = bloqueada ? "Fora das campanhas" : [etapa, ultima?.tipo === "mensagemRecebida" && !ultima.automatica && `${etapa ? "respondeu" : "Respondeu"} ${quando(ultima.em)}`].filter(Boolean).join(", ");
+
+  const parou = ficha.ondeParou;
+  const podeResumir = comIa && !bloqueada && ficha.eventos.some((e) => e.tipo === "mensagemRecebida" && !e.automatica);
+  const resumir = () => {
+    setResumindo(true);
+    void tentar(() => pedir("empresa.ondeParou", { id })).then(recarregarFicha).finally(() => setResumindo(false));
+  };
 
   return (
     <section className="tela" aria-labelledby="titulo-cliente">
@@ -110,6 +120,18 @@ export function Cliente({ id, daTela, aoFechar, abrir, mudou, anotando }: {
             { nome: "Apagar empresa", acao: () => setJanela({ tipo: "apagar" }), tipo: "ruim" },
           ]}><IconePontos /></Menu>
         </div>
+        {parou && (
+          <div className="onde-parou" role="group" aria-label="Onde a conversa parou">
+            <p>{parou.texto}</p>
+            <p className="fraco">
+              Resumo da IA, {quando(parou.em)}{!parou.atual && ". A conversa mudou depois"}
+              {!parou.atual && podeResumir && <button type="button" className="link" disabled={resumindo} onClick={resumir}>{resumindo ? "Atualizando…" : "Atualizar"}</button>}
+            </p>
+          </div>
+        )}
+        {!parou && podeResumir && (
+          <div><button type="button" className="link" title="A IA escreve em uma linha onde a conversa parou" disabled={resumindo} onClick={resumir}>{resumindo ? "Resumindo a conversa…" : "Resumir conversa"}</button></div>
+        )}
         <div className="botoes">
           {zap && <button type="button" className="botao principal" onClick={() => abrirCanal(zap, "whatsapp")}>Abrir no WhatsApp<IconeFora /></button>}
           {fones[0] && <button type="button" className="botao" onClick={() => abrirCanal(zap ?? fones[0]!, "ligacao")}>Ligar<IconeFone /></button>}

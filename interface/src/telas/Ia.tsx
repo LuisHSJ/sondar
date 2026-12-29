@@ -106,7 +106,7 @@ export function LigarIa(props: PropsLigar) {
 export function LigarRespostas(props: PropsLigar) {
   return (
     <Ligar titulo="Sugerir respostas com IA" {...props}>
-      <p>{comQue(props.preferencias.viaIa)} Quando você pede uma sugestão, ele envia para {IAS[props.preferencias.viaIa].quem}:</p>
+      <p>{comQue(props.preferencias.viaIa)} Quando você pede uma sugestão ou o resumo da conversa, ele envia para {IAS[props.preferencias.viaIa].quem}:</p>
       <ul className="pontos-lista">
         <li><IconeCerto /><span>as últimas 12 mensagens da conversa, com os nomes que aparecem nelas</span></li>
         <li><IconeCerto /><span>nome, cidade e ramo da empresa, o primeiro nome e o cargo do contato, e o que o app verificou sobre ela</span></li>

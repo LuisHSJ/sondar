@@ -23,6 +23,7 @@ pub mod meu_negocio;
 pub mod negocios;
 pub mod nota;
 pub mod numeros;
+pub mod onde_parou;
 mod particular;
 pub mod recebidos;
 pub mod regras;

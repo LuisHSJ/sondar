@@ -330,6 +330,15 @@ export interface Ficha {
   eventos: Evento[];
   repetidas: { id: number; nome: string; cidade: string | null; igual: "nome" | "telefone" | "email" }[];
   pesquisa: Achado | null;
+  ondeParou: OndeParou | null;
+}
+
+/** Uma linha da IA sobre a conversa. */
+export interface OndeParou {
+  texto: string;
+  em: string;
+  /** Falso se a conversa mudou depois. */
+  atual: boolean;
 }
 
 export interface Motivo {
@@ -741,6 +750,8 @@ export interface Metodos {
   "teste.sair": { parametros: Vazio; resultado: null };
   "whatsapp.mostrar": { parametros: Vazio; resultado: null };
   "conversa.ligar": { parametros: { nome: string; empresaId: number | null }; resultado: null };
+  /** Leva segundos. */
+  "empresa.ondeParou": { parametros: { id: number }; resultado: OndeParou };
   "empresa.resumo": { parametros: { id: number }; resultado: Resumo };
   "evento.apagar": PorId;
   "evento.encerrar": { parametros: { id: number; encerrar: boolean }; resultado: null };
@@ -861,7 +872,7 @@ declare global {
 
 const TEMPO_LIMITE = 60_000;
 // Esperam a pessoa escolher numa janela do Windows, lidam com muitos dados ou têm limite próprio no app.
-const SEM_LIMITE: readonly Metodo[] = ["copia.escolherPasta", "copia.restaurar", "importacao.executar", "dados.exportar", "fila.gerar", "resposta.gerar", "fila.enviar", "resposta.enviar", "material.salvar"];
+const SEM_LIMITE: readonly Metodo[] = ["copia.escolherPasta", "copia.restaurar", "importacao.executar", "dados.exportar", "fila.gerar", "resposta.gerar", "empresa.ondeParou", "fila.enviar", "resposta.enviar", "material.salvar"];
 const esperando = new Map<number, (resposta: Resposta) => void>();
 let proximo = 1;
 

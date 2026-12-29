@@ -585,6 +585,10 @@ p + .audio { margin-top: 8px; }
 .ficha-topo { flex: none; display: grid; gap: 12px; padding: 8px 24px 16px; border-bottom: 1px solid var(--borda); }
 .ficha-topo > div:first-child { display: flex; align-items: flex-start; gap: 4px; }
 .ficha-topo h2 { font-size: 20px; line-height: 1.4; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.onde-parou { display: grid; gap: 4px; }
+.onde-parou p { margin: 0; overflow-wrap: anywhere; }
+.onde-parou .fraco { font-size: 12px; }
+.onde-parou .link { margin-left: 8px; font-size: inherit; }
 .ficha-avisos { display: grid; gap: 8px; padding: 14px 24px 0; }
 .ficha-avisos:empty { display: none; }
 .ficha-blocos { display: grid; gap: 22px; padding: 18px 24px 24px; }

@@ -14,6 +14,7 @@ use crate::crm::achados;
 use crate::crm::buscas::{self, Andamento, Estado, Etapa};
 use crate::crm::escrita::{Escrita, Material};
 use crate::crm::nota::Pesos;
+use crate::crm::onde_parou::Conversa;
 use crate::crm::responder::Sugestao;
 use crate::fontes::lugares::{self, Cidade};
 use crate::fontes::ramos::{self, Ramo};
@@ -40,6 +41,8 @@ pub enum Novidade {
     Escrita { pedido: Option<u64>, dados: u64, id: i64, material: Box<Material>, gasto: Vec<Uso>, resultado: Result<Escrita, String> },
     /// A IA terminou a resposta sugerida para uma mensagem recebida.
     Sugerida { pedido: u64, dados: u64, evento: i64, gasto: Vec<Uso>, resultado: Result<Sugestao, String> },
+    /// A IA resumiu a conversa de uma empresa.
+    Resumida { pedido: u64, dados: u64, empresa: i64, conversa: Box<Conversa>, gasto: Vec<Uso>, resultado: Result<String, String> },
     /// O mesmo, no modo automático.
     Respondida { dados: u64, evento: i64, gasto: Vec<Uso>, resultado: Result<Sugestao, String> },
     Motor { pedido: u64, via: crate::ia::Via, condicao: Condicao },
@@ -222,7 +225,7 @@ impl Buscador {
                 }
                 self.ver_sites(banco)
             }
-            Novidade::Conferida { .. } | Novidade::Escrita { .. } | Novidade::Sugerida { .. } | Novidade::Respondida { .. } | Novidade::Motor { .. } | Novidade::Escolhida { .. } | Novidade::Aparelho | Novidade::Transcrita { .. } | Novidade::Modelo { .. } | Novidade::Ceps { .. } | Novidade::Versao { .. } | Novidade::Fala { .. } | Novidade::Consulta { .. } | Novidade::Ferramenta { .. } => Ok(()),
+            Novidade::Conferida { .. } | Novidade::Escrita { .. } | Novidade::Sugerida { .. } | Novidade::Resumida { .. } | Novidade::Respondida { .. } | Novidade::Motor { .. } | Novidade::Escolhida { .. } | Novidade::Aparelho | Novidade::Transcrita { .. } | Novidade::Modelo { .. } | Novidade::Ceps { .. } | Novidade::Versao { .. } | Novidade::Fala { .. } | Novidade::Consulta { .. } | Novidade::Ferramenta { .. } => Ok(()),
         }
     }
 

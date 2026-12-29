@@ -381,6 +381,35 @@ test("com muitos registros, o histórico separa por tipo, e o registro novo volt
   expect(historico.getByRole("button", { name: "Tudo 11" }).getAttribute("aria-pressed")).toBe("true");
 });
 
+test("a IA resume a conversa quando a pessoa pede, e o resumo diz quando ficou velho", async () => {
+  const ficha = contrato["empresa.abrir"].resultado;
+  const e = contrato["app.estado"].resultado;
+  const recebida = { ...ficha.eventos[0]!, id: 90, tipo: "mensagemRecebida", texto: "Me manda um exemplo", automatica: false };
+  respostas["app.estado"] = { ...e, preferencias: { ...e.preferencias, responderComIa: true } };
+  respostas["empresa.abrir"] = { ...ficha, bloqueadaEm: null, ondeParou: null, eventos: [recebida] };
+  await abrirCliente();
+  expect(enviados("empresa.ondeParou")).toEqual([]);
+  const feito = contrato["empresa.ondeParou"].resultado;
+  respostas["empresa.abrir"] = { ...ficha, bloqueadaEm: null, ondeParou: feito, eventos: [recebida] };
+  clicar("Resumir conversa");
+  await screen.findByText(feito.texto);
+  expect(enviados("empresa.ondeParou")).toEqual([{ id: 1 }]);
+  expect(screen.queryByRole("button", { name: "Resumir conversa" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Atualizar" })).toBeNull();
+
+  respostas["empresa.abrir"] = { ...ficha, bloqueadaEm: null, ondeParou: { ...feito, atual: false }, eventos: [recebida] };
+  fireEvent(window, new Event("crm:mudou"));
+  fireEvent.click(await screen.findByRole("button", { name: "Atualizar" }));
+  await waitFor(() => expect(enviados("empresa.ondeParou").length).toBe(2));
+});
+
+test("sem a permissão ou sem resposta da empresa, não há o que resumir", async () => {
+  const ficha = contrato["empresa.abrir"].resultado;
+  respostas["empresa.abrir"] = { ...ficha, bloqueadaEm: null, ondeParou: null, eventos: ficha.eventos.filter((x) => x.tipo !== "mensagemRecebida") };
+  await abrirCliente();
+  expect(screen.queryByRole("button", { name: "Resumir conversa" })).toBeNull();
+});
+
 test("o histórico corrige a resposta automática e apaga pelo menu", async () => {
   const ficha = contrato["empresa.abrir"].resultado;
   respostas["empresa.abrir"] = { ...ficha, eventos: [

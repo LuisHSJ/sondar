@@ -274,8 +274,14 @@
           "sugestao": null,
           "robo": {
             "opcoes": [
-              { "nome": "Agendamento", "enviar": "1" },
-              { "nome": "Falar com atendente", "enviar": "2" }
+              {
+                "nome": "Agendamento",
+                "enviar": "1"
+              },
+              {
+                "nome": "Falar com atendente",
+                "enviar": "2"
+              }
             ],
             "sugerida": 1,
             "texto": "2",
@@ -692,6 +698,11 @@
         "talvez": null,
         "posicao": null,
         "aproximada": false
+      },
+      "ondeParou": {
+        "texto": "O cliente pediu um exemplo de site. Falta você enviar.",
+        "em": "2026-12-23T13:00:00Z",
+        "atual": false
       }
     }
   },
@@ -730,6 +741,16 @@
           "fonte": null
         }
       ]
+    }
+  },
+  "empresa.ondeParou": {
+    "parametros": {
+      "id": 1
+    },
+    "resultado": {
+      "texto": "O cliente pediu um exemplo de site. Falta você enviar.",
+      "em": "2026-12-23T13:00:00Z",
+      "atual": true
     }
   },
   "empresa.salvar": {

@@ -321,7 +321,7 @@ function Casca({ estado, mudar, recarregar, trocouDados, captura, fecharCaptura 
       </nav>
       <main className="conteudo" ref={conteudo}>
         <ComPainel aoLado={aoLado} atual={empresa} vizinhas={vizinhas} abrir={abrir} fechar={fecharFicha} painel={empresa !== null && (
-          <Cliente key={empresa} id={empresa} aoFechar={fecharFicha} abrir={abrir} daTela={daTela}
+          <Cliente key={empresa} id={empresa} aoFechar={fecharFicha} abrir={abrir} daTela={daTela} comIa={estado.preferencias.responderComIa}
             mudou={() => setVersao((v) => v + 1)} anotando={(sim) => { anotando.current = sim; }} />
         )}>
           {tela === "hoje" && <Hoje key={String(nasMensagens)} nasMensagens={nasMensagens} estado={estado} mudar={mudar} hoje={hoje} abrir={abrir} ir={ir} perguntar={perguntar} />}

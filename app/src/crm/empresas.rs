@@ -7,6 +7,7 @@ use super::achados::{self, Achado};
 use super::contatos::{self, Canal, Contato, NovoCanal, Tipo};
 use super::eventos::{self, Evento};
 use super::negocios::{self, Negocio};
+use super::onde_parou::{self, OndeParou};
 use super::tarefas::{self, Tarefa};
 use super::{agora, bloqueios, exigir, fila, listar, texto};
 
@@ -120,6 +121,8 @@ pub struct Ficha {
     pub repetidas: Vec<Repetida>,
     /// O que as fontes dizem dela, se veio de uma busca ou foi conferida.
     pub pesquisa: Option<Achado>,
+    /// O que a IA escreveu sobre a conversa, se a pessoa pediu.
+    pub onde_parou: Option<OndeParou>,
 }
 
 struct Conferidos {
@@ -349,6 +352,7 @@ pub fn abrir(c: &Connection, id: i64) -> Result<Ficha> {
         eventos: eventos::da_empresa(c, id)?,
         repetidas: repetidas(c, id)?,
         pesquisa: achados::da_empresa(c, id)?,
+        onde_parou: onde_parou::da_empresa(c, id)?,
     })
 }
 

@@ -7,7 +7,7 @@ use super::audios::Audio;
 use super::recebidos::Recebido;
 use super::robo::{self, Robo};
 use super::saindo::{self, Saindo};
-use super::{agora, automatica, conversa, exigir, fila, listar, responder, texto};
+use super::{agora, automatica, conversa, exigir, fila, listar, onde_parou, responder, texto};
 
 /// O que a pessoa pode registrar e apagar. O resto é o app que escreve.
 pub const MANUAIS: [&str; 6] = ["nota", "ligacao", "mensagemEnviada", "mensagemRecebida", "email", "reuniao"];
@@ -225,6 +225,9 @@ pub fn apagar(c: &Connection, id: i64) -> Result<()> {
         .query_row(&format!("DELETE FROM eventos WHERE id = ?1 AND tipo IN ({tipos}) RETURNING empresa_id, tipo"), [id], |l| Ok((l.get(0)?, l.get(1)?)))
         .optional()?;
     exigir(usize::from(apagado.is_some()), "o registro")?;
+    if let Some((empresa, _)) = apagado.as_ref().filter(|(_, tipo)| tipo.starts_with("mensagem")) {
+        onde_parou::esquecer(c, *empresa)?;
+    }
     match apagado {
         // O retorno que ela cancelou volta a valer.
         Some((empresa, tipo)) if tipo == "mensagemRecebida" => fila::voltar_a_esperar(c, empresa),

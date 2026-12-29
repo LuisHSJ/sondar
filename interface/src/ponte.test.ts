@@ -82,7 +82,7 @@ const METODOS: Record<keyof Metodos, true> = {
   "captura.sugerir": true,
   "whatsapp.mostrar": true,
   "conversa.ligar": true,
-  "empresa.resumo": true,
+  "empresa.resumo": true, "empresa.ondeParou": true,
   "evento.marcarAutomatica": true,
   "fila.gerar": true, "resposta.gerar": true, "resposta.escrever": true, "resposta.abrir": true,
   "fila.abrir": true,
